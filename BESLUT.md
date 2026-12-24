@@ -37,3 +37,10 @@ Rekommenderade val utan att fråga (uppdraget 2026-12-24, start-1798115513996).
 ## Apprapporten (24 dec 2026)
 - Första rapporten efter 1.0 i TestFlight: https://kingensdator.taildec823.ts.net/rapport/dress-up/ (36 förslag, 33 kan gå som självuppdatering efter Apples godkännande). Ingen kod ändrades. Carl väljer i rapporten vad som byggs först.
 - Störst: hyllorna visar inte vilka kläder som passar temat, bara 8 av 12 poser går att använda (`main.js`, `slice(0, 8)`), och husets dockor är för duktiga (spelaren vinner 6 % av visningarna, provad ändring i förslag b1).
+
+## 24 dec kväll – Storsalen (Carl: «rita spelet i high poly … ett stort rum … med kläder överallt»)
+- Hela spelet ritat om i high poly: ny ritmotor (form.js), mjuka tyger (tyg.js), slät docka med målat ansikte, nytt hår, naglar och ikoner. Inga pixlar kvar.
+- Våningarna och stegen är borta. Ett enda rum med sex avdelningar, fri gång och riktiga plagg ur spelet på stänger, skyltdockor, hyllor, väggar och tvättlinor. Rum-id, priser och nivåer är oförändrade.
+- «Vinden» och «Källaren» heter nu «Hattar»/«Hatthyllan» och «Skohyllan» (15 språk), eftersom rummen är borta.
+- Rapportens b1 är med: husets dockor .22 → .05 och .009 → .0075 (tak .30). Balans: I BALANS (mätt 24 dec 19:12 UTC). Rapportens a2 (stegen) utgår: stegen finns inte längre.
+- Skärpan sänks av sig själv om telefonen inte hinner med.
