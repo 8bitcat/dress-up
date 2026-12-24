@@ -33,3 +33,7 @@ Rekommenderade val utan att fråga (uppdraget 2026-12-24, start-1798115513996).
 - Naglar, ringar och armband visas med handen upp mot kameran. Bär dockan en väska visas den andra handen.
 - Tavlan rakt bakom dockan göms i närbild, eftersom den såg ut som en hatt.
 - Underplagget har fått prickar och korta ben.
+
+## Apprapporten (24 dec 2026)
+- Första rapporten efter 1.0 i TestFlight: https://kingensdator.taildec823.ts.net/rapport/dress-up/ (36 förslag, 33 kan gå som självuppdatering efter Apples godkännande). Ingen kod ändrades. Carl väljer i rapporten vad som byggs först.
+- Störst: hyllorna visar inte vilka kläder som passar temat, bara 8 av 12 poser går att använda (`main.js`, `slice(0, 8)`), och husets dockor är för duktiga (spelaren vinner 6 % av visningarna, provad ändring i förslag b1).
