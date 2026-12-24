@@ -1,6 +1,7 @@
 // En visning från tema till pall. Ren logik utan skärm: samma fil körs på telefonen (ensam mot husdockor) och på servern (rum).
 import { PLATSER, TID } from './balans.js';
 import { ALLA, AV, PER, PLATS } from './plagg.js';
+const LIKA = 12, ANDEL = .7;   // så nära husdockans egen poäng ska en riktig spelares klädsel ligga, och hur ofta den används
 import { TEMA } from './teman.js';
 // En klädsel är {plats: [plaggnr, färg1, färg2, mönster]}. Färgerna är index i en lång lista (0–11 grundfärgerna).
 const GRUPP = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 8, 5, 6, 4, 7, 3, 2, 3, 5, 9, 9, 2, 11, 11, 11, 3, 6, 0, 8, 11, 4, 7, 3, 1, 2, 5, 6, 4, 7, 10];   // färgens närmaste grundfärg
@@ -37,13 +38,15 @@ export const HUSDOCKOR = ['Tilda', 'Mimmi', 'Otto', 'Vera', 'Nils', 'Pim', 'Dagn
 const RUMSRUNDA = ['kladkammaren', 'kallaren', 'salongen', 'skrinet', 'vinden'];
 export class Visning {
   // deltagare: [{id, namn, utseende, hus?, niva}]. tid i ms.
-  constructor({ tema, vrid = 'klassisk', deltagare = [], nu = Date.now(), fro = Math.random() * 1e9, scen = 'koksbordet', forsta = false, hus = true, niva = 1 }) {
-    Object.assign(this, { tema, vrid, scen, forsta, niva, slump: slumpFro(fro), fas: 'tema', slutar: nu + TID.tema * 1000, tur: -1, d: [], roster: {}, handelser: [] });
+  constructor({ tema, vrid = 'klassisk', deltagare = [], nu = Date.now(), fro = Math.random() * 1e9, scen = 'koksbordet', forsta = false, hus = true, niva = 1, stilar = null }) {
+    Object.assign(this, { tema, vrid, scen, forsta, niva, slump: slumpFro(fro), fas: 'tema', slutar: nu + TID.tema * 1000, tur: -1, d: [], roster: {}, handelser: [] }); this.stilar = stilar;
     for (const x of deltagare) this.in(x); if (hus) this.fyll();
     if (vrid === 'duo') this.d.forEach((x, i) => { x.par = this.d[i ^ 1]?.id; });
   }
   in(x) { if (this.d.length >= PLATSER) return false; this.d.push({ kladsel: {}, klar: false, ...x }); return true; }
-  fyll() { const upptagna = new Set(this.d.map((x) => x.namn)); let i = Math.floor(this.slump() * HUSDOCKOR.length); while (this.d.length < PLATSER) { const namn = HUSDOCKOR[i++ % HUSDOCKOR.length]; if (upptagna.has(namn)) continue; const smak = (this.forsta ? .1 : .05) + this.slump() * (this.forsta ? .3 : .3 + Math.min(.3, this.niva * .0075)); this.d.push({ id: 'h' + this.d.length + namn, namn, hus: true, smak, utseende: { hud: Math.floor(this.slump() * 10), ansikte: Math.floor(this.slump() * 6), kropp: Math.floor(this.slump() * 3) }, kladsel: {}, mal: null, klar: false, rum: RUMSRUNDA[this.d.length % 5] }); } }
+  fyll() { const upptagna = new Set(this.d.map((x) => x.namn)); let i = Math.floor(this.slump() * HUSDOCKOR.length); while (this.d.length < PLATSER) { const namn = HUSDOCKOR[i++ % HUSDOCKOR.length]; if (upptagna.has(namn)) continue; const smak = (this.forsta ? .1 : .05) + this.slump() * (this.forsta ? .3 : .3 + Math.min(.3, this.niva * .0075)); this.d.push({ id: 'h' + this.d.length + namn, namn, hus: true, smak, utseende: { hud: Math.floor(this.slump() * 10), ansikte: Math.floor(this.slump() * 6), kropp: Math.floor(this.slump() * 3) }, kladsel: {}, mal: null, klar: false, rum: RUMSRUNDA[this.d.length % 5] }); if (this.stilar) this.riktig(this.d[this.d.length - 1]); } }
+  // husets dockor går klädda i det riktiga spelare har haft till samma tema, när poängen ligger nära den som husdockan ändå skulle ha fått
+  riktig(x) { const l = this.stilar; if (!l?.length || this.slump() > ANDEL) return; const mal = husdockaKlar(this.tema, x.smak, this.slump, this.niva), p = poang(mal, this.tema).summa, namn = new Set(this.d.map((y) => y.namn)); x.mal = mal; let b = -1, d = LIKA; l.forEach((s, i) => { const k = Math.abs(poang(s.k, this.tema).summa - p); if (k <= d && !namn.has(s.namn)) { d = k; b = i; } }); if (b < 0) return; const [s] = l.splice(b, 1); Object.assign(x, { mal: s.k, namn: s.namn, utseende: s.u }); }
   ut(id) { const i = this.d.findIndex((x) => x.id === id); if (i < 0) return; if (this.fas === 'tema' || this.fas === 'kla') this.d.splice(i, 1); else this.d[i].borta = true; }
   hitta(id) { return this.d.find((x) => x.id === id); }
   kladd(id, kladsel) { const x = this.hitta(id); if (x && (this.fas === 'kla' || this.fas === 'tema')) x.kladsel = kladsel; }

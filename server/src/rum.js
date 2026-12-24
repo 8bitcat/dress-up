@@ -5,7 +5,7 @@ import { ALLA, PLATS } from '../../spel/js/plagg.js';
 import { TEMA, dagensTema, nastaTema } from '../../spel/js/teman.js';
 import { TID, MONSTER, POSER, SCENER, LAGEN, PLATSER } from '../../spel/js/balans.js';
 import { par } from './plattform.js';
-const MON = new Set(MONSTER.map((m) => m[0])), POS = new Set(POSER.map((p) => p[0])), SC = new Set(Object.keys(SCENER).length && !Array.isArray(SCENER) ? Object.keys(SCENER) : SCENER.map((s) => (Array.isArray(s) ? s[0] : s.id))), VANTA = 5000, PAUS = 9000;
+const MON = new Set([...MONSTER.map((m) => m[0]), 'guld']), POS = new Set(POSER.map((p) => p[0])), SC = new Set(Object.keys(SCENER).length && !Array.isArray(SCENER) ? Object.keys(SCENER) : SCENER.map((s) => (Array.isArray(s) ? s[0] : s.id))), VANTA = 5000, PAUS = 9000;
 const VRID = new Set(['klassisk', 'dagens', 'tvafarger', 'byte', 'blixt', 'duo', 'hemligt']); void LAGEN;
 export const vridRen = (v) => (VRID.has(v) ? v : 'klassisk');
 // Bara plagg som finns, på rätt plats, i riktiga färger. Allt annat stryks.
@@ -45,8 +45,8 @@ export class Rum {
   // --- visningen
   async nyVisning(vrid = this.m.vrid, scen) {
     const l = this.alla(); if (!l.length) return; const nu = Date.now(), niva = Math.round(l.reduce((s, x) => s + x.a.niva, 0) / l.length); this.m.vrid = vridRen(vrid); this.m.nr++; this.m.start = 0; if (SC.has(scen)) this.m.scen = scen; this.m.teman ||= [];
-    const sista = this.m.vrid === 'dagens' && this.m.nr > 1 ? 'klassisk' : this.m.vrid, tema = (sista === 'dagens' ? dagensTema() : nastaTema(niva, this.m.teman)).id; this.m.teman = [tema, ...this.m.teman].slice(0, 8); const alt = [...SC];
-    for (const x of l) this.satt(x, { k: {}, klar: 0, r: null }); this.V = new Visning({ tema, vrid: sista, scen: this.m.snabb ? alt[Math.floor(Math.random() * Math.min(alt.length, 2 + (niva >> 2)))] : this.m.scen || 'koksbordet', niva, nu, deltagare: l.map(({ a }) => ({ id: a.du, namn: a.namn, niva: a.niva, utseende: a.u })) });
+    const sista = this.m.vrid === 'dagens' && this.m.nr > 1 ? 'klassisk' : this.m.vrid, tema = (sista === 'dagens' ? dagensTema() : nastaTema(niva, this.m.teman)).id; this.m.teman = [tema, ...this.m.teman].slice(0, 8); const alt = [...SC]; let stilar = null; try { stilar = await this.hub().stilar(tema, ''); } catch { /* husdockorna klär sig själva */ }
+    for (const x of l) this.satt(x, { k: {}, klar: 0, r: null }); this.V = new Visning({ tema, vrid: sista, scen: this.m.snabb ? alt[Math.floor(Math.random() * Math.min(alt.length, 2 + (niva >> 2)))] : this.m.scen || 'koksbordet', niva, nu, stilar, deltagare: l.map(({ a }) => ({ id: a.du, namn: a.namn, niva: a.niva, utseende: a.u })) });
     this.ut(this.fas()); await this.spara(); await this.vack(nu); if (this.m.snabb) try { await this.hub().snabbLage(this.m.kod, this.m.vrid, l.length < PLATSER ? nu + TID.tema * 1000 + this.V.klatid() * .3 : 0, l.length); } catch { /* bara matchningen */ }
   }
   async larm() {

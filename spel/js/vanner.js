@@ -8,5 +8,8 @@ export const vanner = {
   async reg(o) { const j = await anrop('/reg', { id: this.id(), tz: new Date().getTimezoneOffset(), ...o }); if (j?.kod) { minne.spara('kod', j.kod); return j; } return null; },
   async lista() { const j = await anrop('/vanner?id=' + this.id()); if (j?.vanner) { minne.spara('vanner', j.vanner); return j.vanner; } return null; },
   async laggTill(kod) { return (await anrop('/van', { id: this.id(), kod })) || { ok: false, fel: 'nat' }; }, async taBort(kod, blockera) { return (await anrop('/van/bort', { id: this.id(), kod, blockera: !!blockera })) || { ok: false }; },
+  // klädseln från en visning: servern räknar poängen. dagens = dagens nummer, då svarar den med platsen på dagens lista
+  stil: (o) => anrop('/stil', { id: vanner.id(), ...o }), async stilar(tema) { return (await anrop(`/stilar?tema=${tema}&id=${vanner.id()}`))?.lista || null; }, dagens: (dag) => anrop(`/dagens?dag=${dag}&id=${vanner.id()}`),
+  sparaHem: (o) => anrop('/hem', { id: vanner.id(), ...o }), hem: (kod) => anrop(`/hem?id=${vanner.id()}&kod=${kod}`),
   async ropa(rum) { return (await anrop('/ropa', { id: this.id(), rum })) || { ok: false }; }, async radera() { const j = await anrop('/bort', { id: this.id() }); if (j?.ok) { minne.spara('id', null); minne.spara('kod', null); minne.spara('vanner', []); } return !!j?.ok; },
 };

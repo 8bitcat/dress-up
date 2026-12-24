@@ -4,12 +4,17 @@
 //   POST /van       {id, kod}                                → {ok} | {ok:false, fel:'kod'|'egen'|'full'|'id'}
 //   POST /van/bort  {id, kod, blockera?}                     → {ok}
 //   POST /ropa      {id, rum}                                → {ok, antal}     push till kompisarna: «kom till mitt rum»
+//   POST /stil      {id, tema, k, u, namn, dagens?}         → {ok, p, plats?, antal?, topp?}   klädseln från en visning, poängen räknas här
+//   GET  /stilar?tema=&id=  /dagens?dag=&id=                → {lista:[{k,u,namn,p}]}  ·  {plats, antal, topp}
+//   POST /hem       {id, r, k, u}  ·  GET /hem?id=&kod=      → {ok}  ·  {ok, namn, r, k, u}    det egna rummet, bara för kompisar
 //   POST /bort      {id}                                     → {ok}            tar bort allt om installationen
 //   GET  /spel?id=&namn=&niva=&u=&rum=<kod>|snabb&vrid=       WebSocket, se rum.js
 //   GET  /r/<kod>, /v/<kod>  landningssida för delade koder   ·   GET / → en rad text
 //   POST /test/skicka {nyckel, token, sprak} · /test/tillbaka {nyckel, nu, koder} · /test/larm {nyckel}
 import { DurableObject } from './plattform.js';
-import { Rum, fel, vridRen } from './rum.js';
+import { Rum, fel, vridRen, rensaKladsel } from './rum.js';
+import { poang } from '../../spel/js/visning.js';
+import { TEMA, dagensTema, dagNr } from '../../spel/js/teman.js';
 import { SPRAK, TITEL, text } from './texter.js';
 import { giltigtNamn, namnFor } from '../../spel/js/namn.js';
 const APP_ID = '6851697766', APPSTORE = `https://apps.apple.com/app/id${APP_ID}`, TILLATNA = new Set(['capacitor://localhost', 'https://dollhouserunway.8bitcat.io']), LOKALT = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
@@ -17,6 +22,7 @@ function cors(req) { const o = req.headers.get('origin') || '', h = { 'access-co
 const ID_RE = /^[0-9A-Za-z-]{16,64}$/, KOD_RE = /^[0-9]{6}$/, TOKEN_RE = /^[0-9a-f]{64,200}$/i;
 const MIN = 60e3, H = 3600e3, DAG = 24 * H, SEDD = 2 * MIN, MAX_VANNER = 30, INNE = 5 * MIN, TB = [3 * DAG, 7 * DAG, 14 * DAG], GLOM = 180 * DAG, PER_VARV = 40;
 const sprakRen = (v) => { const s = String(v ?? '').toLowerCase().replace('_', '-').split('-')[0]; return s === 'no' || s === 'nn' ? 'nb' : s === 'in' ? 'id' : SPRAK.includes(s) ? s : 'en'; };
+const utseendeRen = (u) => ({ hud: heltal(u?.hud, 0, 9), ansikte: heltal(u?.ansikte, 0, 5), kropp: heltal(u?.kropp, 0, 2) }), TOPP = 20;
 const heltal = (v, min, max) => Math.max(min, Math.min(max, Math.round(+v || 0))), namnRen = (n, id) => (giltigtNamn(n) ? n : namnFor([...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9999, 7)));
 function tzRen(v) {
   if (typeof v === 'number' && Number.isFinite(v)) return String(heltal(v, -840, 720));
@@ -60,6 +66,9 @@ export default {
       if (sok === '/spel') return new Response('WebSocket\n', { status: 426 });
       if (/^\/[rv]\/\d{6}$/.test(sok)) return new Response(landning(sok.slice(3), sok[1] === 'r'), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
       if (sok === '/vanner') { const id = url.searchParams.get('id') || ''; return ID_RE.test(id) ? svar(await hub.vanner(id, nu)) : svar({ ok: false, fel: 'id' }, 400); }
+      if (sok === '/stilar') { const tema = url.searchParams.get('tema') || ''; return Object.hasOwn(TEMA, tema) ? svar({ lista: await hub.stilar(tema, url.searchParams.get('id') || '') }) : svar({ ok: false, fel: 'tema' }, 400); }
+      if (sok === '/dagens') { const id = url.searchParams.get('id') || ''; return ID_RE.test(id) ? svar(hub.dagens(id, heltal(url.searchParams.get('dag'), 0, 1e6))) : svar({ ok: false, fel: 'id' }, 400); }
+      if (sok === '/hem') { const id = url.searchParams.get('id') || '', kod = url.searchParams.get('kod') || ''; return ID_RE.test(id) && KOD_RE.test(kod) ? svar(hub.hemma(id, kod)) : svar({ ok: false, fel: 'id' }, 400); }
       return svar({ ok: false, fel: 'okänd adress' }, 404);
     }
     if (req.method !== 'POST') return svar({ ok: false, fel: 'metod' }, 405);
@@ -74,6 +83,8 @@ export default {
     if (sok === '/reg') { const p = { namn: d.namn == null ? null : namnRen(d.namn, id), sprak: d.sprak == null ? null : sprakRen(d.sprak), tz: d.tz == null ? null : tzRen(d.tz), niva: d.niva == null ? null : heltal(d.niva, 1, 99) }; if ('token' in d) { const tok = String(d.token || ''); if (tok && !TOKEN_RE.test(tok)) return svar({ ok: false, fel: 'token' }, 400); p.token = tok.toLowerCase(); } return svar(await hub.reg(id, p, nu)); }
     if (sok === '/van' || sok === '/van/bort') { const kod = String(d.kod ?? '').replace(/\D/g, ''); if (!KOD_RE.test(kod)) return svar({ ok: false, fel: 'kod' }); if (sok === '/van/bort') return svar(await hub.vanBort(id, kod, !!d.blockera, nu)); const r = await hub.van(id, kod, nu); if (r.push?.length) ctx.waitUntil(pushAlla(env, r.push, 'van', r.namn, {})); return svar({ ok: r.ok, fel: r.fel }); }
     if (sok === '/ropa') { const r = await hub.ropa(id, String(d.rum || ''), nu); if (r.push?.length) ctx.waitUntil(pushAlla(env, r.push, 'rum', r.namn, { rum: r.rum })); return svar({ ok: r.ok, fel: r.fel, antal: r.push?.length || 0 }); }
+    if (sok === '/stil') { if (!Object.hasOwn(TEMA, String(d.tema))) return svar({ ok: false, fel: 'tema' }, 400); return svar(hub.stil(id, { tema: d.tema, k: rensaKladsel(d.k), u: utseendeRen(d.u), namn: namnRen(d.namn, id), dag: Number.isInteger(d.dagens) ? d.dagens : 0 }, nu)); }
+    if (sok === '/hem') return svar(hub.sparaHem(id, { r: (Array.isArray(d.r) ? d.r : []).slice(0, 12).map((v) => heltal(v, -1, 60)), k: rensaKladsel(d.k), u: utseendeRen(d.u) }, nu));
     if (sok === '/bort') return svar(await hub.bort(id)); return svar({ ok: false, fel: 'okänd adress' }, 404);
   },
 };
@@ -91,7 +102,10 @@ export class Hub extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS spelare (id TEXT PRIMARY KEY, kod TEXT NOT NULL UNIQUE, namn TEXT NOT NULL, sprak TEXT NOT NULL, tz TEXT NOT NULL, token TEXT, niva INTEGER NOT NULL DEFAULT 1, sedd INTEGER NOT NULL, rum_t INTEGER, rpush INTEGER, tb INTEGER NOT NULL DEFAULT 0, tb_t INTEGER);
       CREATE INDEX IF NOT EXISTS spelare_sedd ON spelare (sedd); CREATE INDEX IF NOT EXISTS spelare_token ON spelare (token);
       CREATE TABLE IF NOT EXISTS vanner (a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b)); CREATE TABLE IF NOT EXISTS block (a TEXT NOT NULL, b TEXT NOT NULL, PRIMARY KEY (a, b));
-      CREATE TABLE IF NOT EXISTS snabb (rum TEXT PRIMARY KEY, vrid TEXT NOT NULL, till INTEGER NOT NULL, n INTEGER NOT NULL, vilka TEXT NOT NULL);`);
+      CREATE TABLE IF NOT EXISTS snabb (rum TEXT PRIMARY KEY, vrid TEXT NOT NULL, till INTEGER NOT NULL, n INTEGER NOT NULL, vilka TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS stilar (id TEXT NOT NULL, tema TEXT NOT NULL, k TEXT NOT NULL, u TEXT NOT NULL, namn TEXT NOT NULL, p REAL NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (id, tema)); CREATE INDEX IF NOT EXISTS stilar_tema ON stilar (tema);
+      CREATE TABLE IF NOT EXISTS dagens (dag INTEGER NOT NULL, id TEXT NOT NULL, namn TEXT NOT NULL, p REAL NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (dag, id)); CREATE INDEX IF NOT EXISTS dagens_p ON dagens (dag, p);
+      CREATE TABLE IF NOT EXISTS hem (id TEXT PRIMARY KEY, r TEXT NOT NULL, k TEXT NOT NULL, u TEXT NOT NULL, t INTEGER NOT NULL);`);
   }
   fetch(req) { return this.rummet ? this.rummet.fetch(req) : new Response('Not found\n', { status: 404 }); } webSocketMessage(w, m) { return this.rummet?.meddelande(w, m); } webSocketClose(w, kod) { return this.rummet?.stangd(w, kod); } webSocketError(w) { return this.rummet?.stangd(w, 1000); }
   rader(q, ...a) { return this.sql.exec(q, ...a).toArray(); } rad(q, ...a) { return this.rader(q, ...a)[0] || null; }
@@ -124,8 +138,17 @@ export class Hub extends DurableObject {
     const rum = 'q' + crypto.randomUUID().slice(0, 12); this.sql.exec('INSERT INTO snabb (rum, vrid, till, n, vilka) VALUES (?, ?, ?, 1, ?)', rum, vrid, nu + 4700, kod); if (Math.random() < .05) this.sql.exec('DELETE FROM snabb WHERE till < ?', nu - H); return { ok: true, rum, kod };
   }
   snabbLage(rum, vrid, till, n) { if (till) this.sql.exec('UPDATE snabb SET till = ?, n = ? WHERE rum = ?', till, n, rum); else this.sql.exec('DELETE FROM snabb WHERE rum = ?', rum); }
+  // --- riktiga spelares klädslar, dagens lista och de egna rummen. Poängen räknas alltid här, aldrig på telefonen.
+  stil(id, { tema, k, u, namn, dag }, nu) {
+    const p = Math.round(poang(k, tema).summa * 10) / 10, g = this.rad('SELECT p, t FROM stilar WHERE id = ? AND tema = ?', id, tema); if (Object.keys(k).length >= 4 && p >= 25 && (!g || p >= g.p || nu - g.t > 7 * DAG)) this.sql.exec('INSERT OR REPLACE INTO stilar (id, tema, k, u, namn, p, t) VALUES (?, ?, ?, ?, ?, ?, ?)', id, tema, JSON.stringify(k), JSON.stringify(u), namn, p, nu);
+    if (!dag || Math.abs(dag - dagNr(nu)) > 1 || dagensTema(dag).id !== tema) return { ok: true, p }; const f = this.rad('SELECT p FROM dagens WHERE dag = ? AND id = ?', dag, id); if (!f || p > f.p) this.sql.exec('INSERT OR REPLACE INTO dagens (dag, id, namn, p, t) VALUES (?, ?, ?, ?, ?)', dag, id, namn, p, nu); return { ok: true, p, ...this.dagens(id, dag) };
+  }
+  stilar(tema, id) { return this.rader('SELECT k, u, namn, p FROM stilar WHERE tema = ? AND id <> ? ORDER BY RANDOM() LIMIT 24', tema, id).map((r) => ({ k: JSON.parse(r.k), u: JSON.parse(r.u), namn: r.namn, p: r.p })); }
+  dagens(id, dag) { const j = this.rad('SELECT p, t FROM dagens WHERE dag = ? AND id = ?', dag, id), topp = this.rader('SELECT id, namn, p FROM dagens WHERE dag = ? ORDER BY p DESC, t LIMIT ?', dag, TOPP).map((r) => ({ namn: r.namn, p: Math.round(r.p), ...(r.id === id ? { jag: 1 } : {}) })); return { antal: this.rad('SELECT COUNT(*) AS n FROM dagens WHERE dag = ?', dag).n, plats: j ? 1 + this.rad('SELECT COUNT(*) AS n FROM dagens WHERE dag = ? AND (p > ? OR (p = ? AND t < ?))', dag, j.p, j.p, j.t).n : null, p: j ? Math.round(j.p) : null, topp }; }
+  sparaHem(id, { r, k, u }, nu) { if (!this.jag(id, nu)) return { ok: false, fel: 'id' }; this.sql.exec('INSERT OR REPLACE INTO hem (id, r, k, u, t) VALUES (?, ?, ?, ?, ?)', id, JSON.stringify(r), JSON.stringify(k), JSON.stringify(u), nu); return { ok: true }; }
+  hemma(id, kod) { const jag = this.rad('SELECT kod FROM spelare WHERE id = ?', id); if (!jag || this.blockad(jag.kod, kod) || !this.rad('SELECT 1 AS x FROM vanner WHERE a = ? AND b = ?', jag.kod, kod)) return { ok: false, fel: 'kod' }; const h = this.rad('SELECT s.namn, h.r, h.k, h.u FROM spelare s JOIN hem h ON h.id = s.id WHERE s.kod = ?', kod); return h ? { ok: true, namn: h.namn, r: JSON.parse(h.r), k: JSON.parse(h.k), u: JSON.parse(h.u) } : { ok: false, fel: 'tomt' }; }
   plan(nu, koder) { const ut = []; for (const s of this.rader('SELECT kod, token, sprak, tz, sedd, tb FROM spelare WHERE tb < 3 AND sedd < ? AND (token IS NOT NULL OR ?) ORDER BY sedd LIMIT 400', nu - TB[0], koder ? 1 : 0)) { if (koder && !koder.includes(s.kod)) continue; const borta_ = nu - s.sedd; let steg = 0; while (steg < 3 && borta_ >= TB[steg]) steg++; if (steg <= s.tb) continue; const h = lokal(nu, s.tz).h; if (h < 16 || h > 19) continue; ut.push({ kod: s.kod, token: s.token, sprak: s.sprak, steg }); if (ut.length >= PER_VARV) break; } return ut; }
   tbKlart(l, nu) { for (const p of l) this.sql.exec('UPDATE spelare SET tb = ?, tb_t = ? WHERE kod = ?', p.steg, nu, p.kod); } glomToken(l) { for (const t of l) this.sql.exec('UPDATE spelare SET token = NULL WHERE token = ?', t); }
-  bort(id) { const r = this.rad('SELECT kod FROM spelare WHERE id = ?', id); if (r) { this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod); this.sql.exec('DELETE FROM block WHERE a = ? OR b = ?', r.kod, r.kod); this.sql.exec('DELETE FROM spelare WHERE id = ?', id); } return { ok: true }; }
-  rensa(nu) { for (const k of ['a', 'b']) for (const T of ['vanner', 'block']) this.sql.exec(`DELETE FROM ${T} WHERE ${k} IN (SELECT kod FROM spelare WHERE sedd < ?)`, nu - GLOM); this.sql.exec('DELETE FROM spelare WHERE sedd < ?', nu - GLOM); this.sql.exec('DELETE FROM snabb WHERE till < ?', nu - H); }
+  bort(id) { const r = this.rad('SELECT kod FROM spelare WHERE id = ?', id); if (r) { this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod); this.sql.exec('DELETE FROM block WHERE a = ? OR b = ?', r.kod, r.kod); this.sql.exec('DELETE FROM spelare WHERE id = ?', id); } for (const T of ['stilar', 'dagens', 'hem']) this.sql.exec(`DELETE FROM ${T} WHERE id = ?`, id); return { ok: true }; }
+  rensa(nu) { for (const k of ['a', 'b']) for (const T of ['vanner', 'block']) this.sql.exec(`DELETE FROM ${T} WHERE ${k} IN (SELECT kod FROM spelare WHERE sedd < ?)`, nu - GLOM); this.sql.exec('DELETE FROM spelare WHERE sedd < ?', nu - GLOM); this.sql.exec('DELETE FROM snabb WHERE till < ?', nu - H); this.sql.exec('DELETE FROM stilar WHERE t < ?', nu - 90 * DAG); this.sql.exec('DELETE FROM hem WHERE t < ?', nu - GLOM); this.sql.exec('DELETE FROM dagens WHERE dag < ?', dagNr(nu) - 3); }
 }
