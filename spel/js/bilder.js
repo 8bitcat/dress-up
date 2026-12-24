@@ -1,11 +1,11 @@
 // Bilderna av plaggen: varje plagg ritas för sig med samma 3D-form som på dockan. Knapparnas ikoner är små pixelbilder.
-import { T } from './form.js';
+import { T, omgivning } from './form.js';
 import { Docka, PALETT } from './docka.js';
 import { ALLA, AV, PER } from './plagg.js';
-import { MONSTERNR, ritaMonster } from './tyg.js';
+import { RUTA as TR, ritaMonster } from './tyg.js';
 import { Scen } from './scen.js';
 const S = 132; let r = null, sc, cam; const minne = {}, ko = [];
-function start() { r = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setSize(S, S, false); r.setClearColor(0, 0); sc = new T.Scene(); sc.add(new T.HemisphereLight('#fff6ea', '#c9a6a6', 2.6)); const l = new T.DirectionalLight('#fff3dc', 2); l.position.set(-2, 4, 5); sc.add(l); cam = new T.PerspectiveCamera(20, 1, .1, 60); }
+function start() { r = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setSize(S, S, false); r.setClearColor(0, 0); r.toneMapping = T.NeutralToneMapping; sc = new T.Scene(); sc.environment = omgivning(r); sc.environmentIntensity = .6; sc.add(new T.HemisphereLight('#fff6ea', '#c9a6a6', 2.6)); const l = new T.DirectionalLight('#fff3dc', 2); l.position.set(-2, 4, 5); sc.add(l); cam = new T.PerspectiveCamera(20, 1, .1, 60); }
 // vart kameran tittar när lådan inte räcker: ansiktet, handen
 const RUTA = { smink: [0, 2.68, 0, .98, 0], frisyr: null, orhange: [.42, 2.52, .05, .6, .75], naglar: [.3, 1.21, .02, .31, 1.25], ring: [.3, 1.22, .02, .3, 1.25] };
 function rita(v, plats, cv) {
@@ -32,9 +32,8 @@ export function bildEl(v, cls = '') { const k = plaggBild(v), e = document.creat
 const FORE = { topp: 'randtroja', klanning: 'swingklanning', jacka: 'jeansjacka', kjol: 'veckkjol', byxa: 'jeans', strumpa: 'randstrumpa', sko: 'sneakers', frisyr: 'bob', smink: 'rosa', halsband: 'hjarthange', orhange: 'ringar', armband: 'bangles', ring: 'sten', naglar: 'langnagel', hatt: 'basker', glasogon: 'hjartglas', vaska: 'handvaska', rygg: 'fevingar' };
 export const foreBild = (plats) => { const g = AV[FORE[plats]] || PER[plats][0]; return standard(g); };
 export function skyltBild(plats) { let c; if (plats === 'farg') { c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); ['#d9534f', '#f0a43a', '#f5d564', '#6fae62', '#4f8fc9', '#8a63b8'].forEach((f, i) => { const a = i / 6 * Math.PI * 2; x.fillStyle = f; x.beginPath(); x.arc(66 + Math.cos(a) * 34, 66 + Math.sin(a) * 34, 19, 0, 7); x.fill(); }); } else c = plaggBild(foreBild(plats), true); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }
-// ett tygprov: mönstret i två färger, 32 bildpunkter
-export function tygprov(mo, f1, f2, st = 44) { const c = document.createElement('canvas'); c.width = c.height = 32; const b = ritaMonster(mo), x = c.getContext('2d'), d = x.createImageData(32, 32), h = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)), a = h(PALETT[f1] || f1), e = h(PALETT[f2] || f2); for (let i = 0; i < 1024; i++) { const t = b[i * 3] / 255, g = b[i * 3 + 1] / 128; for (let k = 0; k < 3; k++) d.data[i * 4 + k] = (a[k] + (e[k] - a[k]) * t) * g; d.data[i * 4 + 3] = 255; } x.putImageData(d, 0, 0); c.className = 'tygp'; c.style.width = c.style.height = st + 'px'; return c; }
-void MONSTERNR;
+// ett tygprov: mönstret i två färger
+export function tygprov(mo, f1, f2, st = 44) { const n = 96, c = document.createElement('canvas'); c.width = c.height = n; const b = ritaMonster(mo), x = c.getContext('2d'), d = x.createImageData(n, n), h = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)), a = h(PALETT[f1] || f1), e = h(PALETT[f2] || f2), s = TR / n; for (let y = 0; y < n; y++) for (let q = 0; q < n; q++) { let t = 0, g = 0; for (const [u, v] of [[.25, .25], [.75, .25], [.25, .75], [.75, .75]]) { const i = (Math.floor((y + v) * s) * TR + Math.floor((q + u) * s)) * 4; t += b[i] / 1020; g += b[i + 1] / 512; } const i = (y * n + q) * 4; for (let k = 0; k < 3; k++) d.data[i + k] = (a[k] + (e[k] - a[k]) * t) * g; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); c.className = 'tygp'; c.style.width = c.style.height = st + 'px'; return c; }
 // --- pixelikoner 12×12: # kontur, a ljus, b mellan, c mörk
 const IK = {
   knapp: ['....####....', '..##aaaa##..', '.#aaaaaaab#.', '.#aabbbbab#.', '#aab#bb#bbb#', '#aabbbbbbbb#', '#aabbbbbbbb#', '#aab#bb#bbb#', '.#abbbbbbc#.', '.#bbbbbbcc#.', '..##cccc##..', '....####....'],

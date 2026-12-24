@@ -1,8 +1,8 @@
-// Leddockan: kropp med synliga kulleder, ansikte i pixlar och en egen ram per led. Kläderna ritas av kladform.js, håret av har.js, smyckena av smycken.js.
-import { T, Bygg, rgb, lerp } from './form.js';
+// Dockan: slät kropp, målat ansikte och en egen ram per led. Kläderna ritas av kladform.js, håret av har.js, smyckena av smycken.js.
+import { T, Bygg, rgb, lerp, kval } from './form.js';
 import { ALLA } from './plagg.js';
 import { FARGER } from './balans.js';
-import { PROFIL, KROPPAR, kroppen, benet, armen, HUVUD } from './matt.js';
+import { PROFIL, KROPPAR, kroppen, benet, armen, HUVUD, huvudyta, HUVUDSKALA, RESNING } from './matt.js';
 import { kladPa } from './kladform.js';
 import { harPa } from './har.js';
 import { smyckePa } from './smycken.js';
@@ -12,41 +12,52 @@ export const LED = { bal: [0, 1.42, 0], huvud: [0, 2.3, 0], axelV: [.3, 2.13, 0]
 const FORALDER = { huvud: 'bal', axelV: 'bal', axelH: 'bal', armV: 'axelV', armH: 'axelH', handV: 'armV', handH: 'armH', larV: 'bal', larH: 'bal', smalV: 'larV', smalH: 'larH', fotV: 'smalV', fotH: 'smalH' };
 const HOJD = HUVUD.y, HR = HUVUD.r;
 export { KROPPAR, HUVUD };
-// --- ansiktet: 48×48 bildpunkter på en böjd yta framför huvudet
-const OGON = [['##aa', 'rund'], ['', 'mandel'], ['', 'stor'], ['', 'glad'], ['', 'sova'], ['', 'knapp']], IRIS = ['#4a7fb5', '#5c8f4e', '#7a5230', '#7b5bb0', '#c0632f', '#3a3347'];
+// --- ansiktet: målat mjukt på en böjd yta framför huvudet. Måtten är i ett rutnät 48×48.
+const OGON = ['rund', 'mandel', 'stor', 'glad', 'sova', 'knapp'], IRIS = ['#4a86c5', '#5f9a55', '#8a5a34', '#8262c0', '#c9702f', '#3a3347'], AN = 384;
+const hexa = (c) => '#' + c.getHexString(), bl = (a, b, k) => hexa(new T.Color(a).lerp(new T.Color(b), k));
 function rutaAnsikte(c, { ansikte = 0, hud = 2 }, smink, min, har) {
-  const x = c.getContext('2d'), p = (a, b, w = 1, h = 1, f) => { x.fillStyle = f; x.fillRect(a, b, w, h); }, skinn = new T.Color(HUD[hud]), mork = '#' + skinn.clone().multiplyScalar(.62).getHexString(), lapp0 = '#' + skinn.clone().lerp(new T.Color('#c4425a'), .45).getHexString(), svart = '#2b2033', S = smink?.form || {}, f1 = smink?.f1 || '#e86a92', f2 = smink?.f2 || '#fff', o = OGON[ansikte][1], iris = IRIS[ansikte], irisL = '#' + new T.Color(iris).lerp(new T.Color('#ffd9b0'), .16).getHexString(), bryn = har ? '#' + new T.Color(har).multiplyScalar(.6).lerp(skinn, .22).getHexString() : mork, lappM = '#' + new T.Color(S.lapp ? f1 : lapp0).multiplyScalar(.6).getHexString();
-  x.clearRect(0, 0, 48, 48);
-  if (S.kind) { x.globalAlpha = .3 + S.kind * .6; for (const s of [6, 34]) { p(s, 29, 8, 4, f1); p(s + 1, 28, 6, 6, f1); } x.globalAlpha = 1; } else { x.globalAlpha = .34; for (const s of [5, 35]) { p(s, 30, 8, 2, '#e8788a'); p(s + 1, 29, 6, 4, '#e8788a'); } x.globalAlpha = 1; }
-  for (const [i, X] of [[0, 9], [1, 29]]) {   // ögonen: 10 breda, spegelvända
-    const m = (a, b, w, h, f) => p(i ? X + 10 - a - w : X + a, b, w, h, f);
-    if (S.ogon) { x.globalAlpha = .8; m(-1, 14, 11, 4, f1); m(0, 13, 9, 1, f1); x.globalAlpha = 1; }
-    if (min === 'blink' || o === 'sova') { m(0, 23, 10, 2, svart); m(-1, 22, 1, 2, svart); if (o === 'sova' && min !== 'blink') { m(1, 25, 8, 2, '#fff'); m(3, 25, 4, 3, iris); } m(-2, 21, 2, 1, svart); }
-    else if (min === 'glad' || o === 'glad') { m(1, 21, 8, 2, svart); m(0, 23, 2, 2, svart); m(8, 23, 2, 2, svart); }
-    else if (o === 'knapp') { m(1, 17, 8, 10, svart); m(0, 19, 10, 6, svart); m(3, 19, 2, 2, '#cfc6d8'); m(6, 19, 2, 2, '#cfc6d8'); m(3, 23, 2, 2, '#cfc6d8'); m(6, 23, 2, 2, '#cfc6d8'); }
-    else { const t = o === 'mandel' ? 18 : o === 'stor' ? 15 : 16, h = o === 'mandel' ? 8 : o === 'stor' ? 13 : 11; m(1, t, 8, h, '#fffaf2'); m(0, t + 2, 10, h - 4, '#fffaf2'); m(2, t + 1, 6, h - 1, iris); m(3, t + h - 4, 4, 3, irisL); m(3, t + 2, 4, h - 6, svart); m(3, t + 2, 2, 3, '#fff'); m(6, t + h - 4, 1, 2, '#ffffff'); m(0, t - 1, 10, 2, svart); m(-1, t, 2, 2, svart); m(2, t + h, 6, 1, mork); m(-2, t - 1, 2, 1, svart); }
-    if (S.eye) { m(-3, 15, 3, 2, f1); m(-4, 13, 2, 2, f1); m(-1, 16, 10, 1, f1); }
-    m(2, 9, 7, 2, bryn); m(0, 10, 3, 2, bryn);
+  const x = c.getContext('2d'), skinn = HUD[hud], mal = hud > 7, mork = bl(skinn, '#5a2a26', .55), lapp0 = bl(skinn, '#c8405c', mal ? .4 : .55), S = smink?.form || {}, f1 = smink?.f1 || '#e86a92', f2 = smink?.f2 || '#fff', o = OGON[ansikte], iris = IRIS[ansikte], frans = '#2a1a22', bryn = bl(har || '#5a3a30', '#2a1a1a', .38);
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, AN, AN); x.scale(AN / 48, AN / 48); x.lineCap = x.lineJoin = 'round';
+  const tona = (X, Y, r, f, a, sy = 1) => { x.save(); x.translate(X, Y); x.scale(1, sy); const g = x.createRadialGradient(0, 0, 0, 0, 0, r), q = new T.Color(f), k = [q.r, q.g, q.b].map((v) => Math.round((v <= .0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - .055) * 255)); g.addColorStop(0, `rgba(${k},${a})`); g.addColorStop(.55, `rgba(${k},${a * .55})`); g.addColorStop(1, `rgba(${k},0)`); x.fillStyle = g; x.fillRect(-r, -r, r * 2, r * 2); x.restore(); };
+  const vag = (f, pkt, w) => { x.strokeStyle = f; x.lineWidth = w; x.beginPath(); x.moveTo(...pkt[0]); if (pkt.length === 3) x.quadraticCurveTo(...pkt[1], ...pkt[2]); else x.bezierCurveTo(...pkt[1], ...pkt[2], ...pkt[3]); x.stroke(); };
+  // rouge, näsans skugga
+  for (const s of [9, 39]) tona(s, 30, 6.5, S.kind ? f1 : '#ef7388', S.kind ? .35 + S.kind * .5 : .42, .72); tona(24, 31.2, 3, mork, .3, .4); for (const s of [-1, 1]) tona(24 + s * 1.1, 30.4, .7, mork, .75, .6); tona(24.2, 27, 1.1, '#ffffff', .28, 1.6);
+  for (const sida of [-1, 1]) {   // ögat ritas som det vänstra i bild och speglas
+    x.save(); x.translate(24 + sida * 9.9, 21.2); x.scale(sida, 1); const H = o === 'mandel' ? 4 : o === 'stor' ? 6.1 : 5.1, B = o === 'stor' ? 5.6 : 5.4, vrid = o === 'mandel' ? -1.1 : -.4;
+    if (S.ogon) { tona(.4, -3.4, 8, f1, .85, .62); tona(3.4, -2.6, 4, f2, .3, .6); } else tona(.2, -3, 7, mork, .2, .55);
+    const kropp = () => { x.beginPath(); x.moveTo(-B, .9); x.bezierCurveTo(-B * .62, -H * 1.02, B * .5, -H * 1.16, B, vrid); x.bezierCurveTo(B * .72, H * .78, -B * .55, H * .92, -B, .9); x.closePath(); };
+    if (min === 'blink' || o === 'sova' && min !== 'glad') { if (o === 'sova' && min !== 'blink') { x.save(); x.beginPath(); x.rect(-7, .1, 14, 7); x.clip(); kropp(); x.fillStyle = '#fffdf8'; x.fill(); x.clip(); x.fillStyle = iris; x.beginPath(); x.arc(0, .7, 3.1, 0, 7); x.fill(); x.fillStyle = '#1d1218'; x.beginPath(); x.arc(0, .7, 1.5, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(-1.1, 1.1, .7, 0, 7); x.fill(); x.restore(); vag(frans, [[-B, .9], [0, -.9], [B + .4, -.3]], .95); } else vag(frans, [[-B, .2], [0, 3.6], [B + .4, -.4]], .85); for (const [a, b2] of [[B - .2, 1.5], [B - 1.9, 2.4], [B + .4, .3]]) vag(frans, [[a - .7, b2 - (o === 'sova' ? 1.6 : 1.2)], [a + .7, b2 - .5], [a + 1.6, b2 - .1]], .5); }
+    else if (min === 'glad' || o === 'glad') { vag(frans, [[-B + .2, 1.6], [-B * .4, -4.2], [B * .55, -4.2], [B, .9]], 1.05); for (const a of [0, 1]) vag(frans, [[B - .2 - a * 1.3, .1 - a * 1.5], [B + 1, -1 - a * 1.4], [B + 1.7 - a * .4, -1.8 - a * 1.3]], .5); }
+    else if (o === 'knapp') { const g = x.createRadialGradient(-1.4, -1.8, .4, 0, 0, 5.4); g.addColorStop(0, '#6a5f7e'); g.addColorStop(1, '#231a2c'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 5, 0, 7); x.fill(); x.strokeStyle = '#8a7fa0'; x.lineWidth = .5; x.beginPath(); x.arc(0, 0, 3.9, 0, 7); x.stroke(); x.fillStyle = '#d9cfe6'; for (const a of [-1.3, 1.3]) for (const b2 of [-1.3, 1.3]) { x.beginPath(); x.arc(a, b2, .72, 0, 7); x.fill(); } vag('#d9cfe6', [[-1.3, -1.3], [0, 0], [1.3, 1.3]], .4); vag('#d9cfe6', [[-1.3, 1.3], [0, 0], [1.3, -1.3]], .4); }
+    else { x.save(); kropp(); x.fillStyle = '#fffdf9'; x.fill(); x.clip(); const r = H * .86, cy = -.15; let g = x.createRadialGradient(0, cy + r * .45, r * .1, 0, cy, r); g.addColorStop(0, bl(iris, '#fff2cf', .5)); g.addColorStop(.55, iris); g.addColorStop(1, bl(iris, '#160c18', .62)); x.fillStyle = g; x.beginPath(); x.arc(0, cy, r, 0, 7); x.fill(); x.strokeStyle = bl(iris, '#ffffff', .35); x.lineWidth = .16; x.globalAlpha = .55; for (let i = 0; i < 22; i++) { const a = i / 22 * PI2; x.beginPath(); x.moveTo(Math.cos(a) * r * .48, cy + Math.sin(a) * r * .48); x.lineTo(Math.cos(a) * r * .86, cy + Math.sin(a) * r * .86); x.stroke(); } x.globalAlpha = 1; x.fillStyle = '#150b14'; x.beginPath(); x.arc(0, cy, r * .46, 0, 7); x.fill(); x.fillStyle = '#ffffff'; x.beginPath(); x.ellipse(-r * .34 * sida, cy - r * .42, r * .27, r * .33, 0, 0, 7); x.fill(); x.globalAlpha = .75; x.beginPath(); x.arc(r * .4 * sida, cy + r * .42, r * .14, 0, 7); x.fill(); x.globalAlpha = 1; g = x.createLinearGradient(0, -H, 0, -H * .25); g.addColorStop(0, 'rgba(60,30,40,.5)'); g.addColorStop(1, 'rgba(60,30,40,0)'); x.fillStyle = g; x.fillRect(-7, -H - 1, 14, H); x.restore();
+      x.fillStyle = frans; x.beginPath(); x.moveTo(-B - .1, 1); x.bezierCurveTo(-B * .66, -H * 1.12, B * .5, -H * 1.36, B + 1.5, vrid - 1.5); x.bezierCurveTo(B * .55, -H * .98, -B * .5, -H * .84, -B - .1, 1); x.fill(); for (const [a, b2, l] of [[B * .98, vrid - .5, 1.5], [B * .72, -H * .62, 1.5], [B * .4, -H * .86, 1.3]]) vag(frans, [[a, b2], [a + l * .7, b2 - l * .3], [a + l, b2 - l]], .45); vag(bl(skinn, '#5a2a26', .7), [[-B * .5, H * .62], [B * .2, H * .86], [B * .85, H * .22]], .3); vag(mork, [[-B * .75, -H * .86], [0, -H * 1.42], [B * .9, -H * .72]], .28); }
+    if (S.eye) { x.fillStyle = f1; x.beginPath(); x.moveTo(-B, -.3); x.bezierCurveTo(-B * .6, -H * 1.2, B * .4, -H * 1.5, B + 4, -4.6); x.bezierCurveTo(B * .9, -H * .5, B * .2, -H * .98, -B, -.3); x.fill(); }
+    x.strokeStyle = bryn; x.globalAlpha = .92; x.fillStyle = bryn; x.beginPath(); x.moveTo(-4.9, -8.5); x.bezierCurveTo(-1.6, -11.1, 2.6, -11.5, 6.2, -9); x.bezierCurveTo(2.6, -10.3, -1.4, -9.7, -4.7, -7.2); x.closePath(); x.fill(); x.globalAlpha = 1; x.restore();
   }
-  p(23, 28, 2, 2, mork); const L = S.lapp ? f1 : lapp0;
-  if (min === 'glad' || min === 'ler') { p(18, 33, 1, 2, lappM); p(29, 33, 1, 2, lappM); p(19, 34, 10, 1, lappM); p(19, 35, 10, 2, '#fffaf2'); p(19, 37, 10, 1, '#8c2f45'); p(20, 38, 8, 1, '#8c2f45'); p(21, 39, 6, 1, '#f08a96'); p(22, 40, 4, 1, L); } else { p(18, 34, 1, 1, lappM); p(29, 34, 1, 1, lappM); p(19, 35, 2, 1, lappM); p(27, 35, 2, 1, lappM); if (S.lapp) { p(21, 35, 2, 1, L); p(25, 35, 2, 1, L); } p(21, 36, 6, 1, lappM); p(21, 37, 6, 1, L); p(22, 38, 4, 1, L); }
-  if (S.frakne) for (const [a, b] of [[9, 29], [12, 31], [15, 29], [32, 29], [35, 31], [38, 29], [19, 28], [28, 28]]) p(a, b, 1, 1, mork);
-  if (S.form === 'hjarta') for (const a of [6, 36]) { p(a, 29, 2, 3, f1); p(a + 4, 29, 2, 3, f1); p(a + 1, 30, 4, 3, f1); p(a + 2, 33, 2, 1, f1); }
-  if (S.form === 'glitter') for (const [a, b] of [[6, 29], [9, 31], [12, 29], [7, 33], [34, 29], [37, 31], [40, 29], [38, 33]]) p(a, b, 2, 1, (a + b) % 2 ? f1 : f2);
-  if (S.form === 'morrhar') { for (const [a, b] of [[2, 29], [2, 33], [37, 29], [37, 33]]) p(a, b, 9, 1, f1); p(22, 27, 4, 2, f1); }
-  if (S.form === 'stjarna') { p(37, 27, 2, 8, f1); p(34, 30, 8, 2, f1); p(35, 29, 6, 4, f1); }
-  if (S.form === 'snoflinga') for (const a of [8, 38]) { p(a, 28, 1, 7, f2); p(a - 3, 31, 7, 1, f2); p(a - 2, 29, 1, 1, f2); p(a + 2, 33, 1, 1, f2); p(a + 2, 29, 1, 1, f2); p(a - 2, 33, 1, 1, f2); }
-  if (S.form === 'vinge') { p(2, 11, 5, 5, f1); p(3, 17, 4, 4, f2); p(41, 11, 5, 5, f1); p(41, 17, 4, 4, f2); p(4, 13, 2, 2, f2); p(42, 13, 2, 2, f2); }
+  // munnen
+  const L = S.lapp ? f1 : lapp0, Lm = bl(L, '#4a1020', .42), Ll = bl(L, '#ffffff', .4);
+  if (min === 'glad' || min === 'ler') { x.beginPath(); x.moveTo(18, 34); x.quadraticCurveTo(24, 35.6, 30, 34); x.bezierCurveTo(29, 41, 19, 41, 18, 34); x.closePath(); x.fillStyle = '#7a2036'; x.fill(); x.save(); x.clip(); x.fillStyle = '#fffdf8'; x.beginPath(); x.moveTo(17, 33); x.lineTo(31, 33); x.lineTo(30, 36.4); x.quadraticCurveTo(24, 37.6, 18, 36.4); x.fill(); tona(24, 40.3, 3.6, '#f0808f', 1, .6); x.restore(); x.lineWidth = 1.15; x.strokeStyle = L; x.stroke(); vag(Lm, [[17.3, 33.4], [17.7, 34], [18.3, 34.2]], .4); vag(Lm, [[30.7, 33.4], [30.3, 34], [29.7, 34.2]], .4); }
+  else { x.fillStyle = L; x.beginPath(); x.moveTo(19.2, 35.5); x.bezierCurveTo(21, 34.6, 22.6, 33.3, 24, 34.3); x.bezierCurveTo(25.4, 33.3, 27, 34.6, 28.8, 35.5); x.bezierCurveTo(27.4, 38.3, 25.6, 39, 24, 39); x.bezierCurveTo(22.4, 39, 20.6, 38.3, 19.2, 35.5); x.fill(); vag(Lm, [[18.8, 35.1], [21.6, 36.2], [26.4, 36.2], [29.2, 35.1]], .42); tona(24, 37.5, 2, Ll, S.lapp ? .85 : .5, .45); }
+  const prick = (a, b2, r, f, al = 1) => { x.globalAlpha = al; x.fillStyle = f; x.beginPath(); x.arc(a, b2, r, 0, 7); x.fill(); x.globalAlpha = 1; };
+  if (S.frakne) for (const [a, b2, r] of [[9.5, 29, .42], [12, 31, .5], [15, 29.4, .4], [13.4, 28.3, .3], [33, 29.4, .4], [36, 31, .5], [38.6, 29, .42], [34.8, 28.2, .3], [20.6, 28.3, .34], [27.6, 28.1, .34]]) prick(a, b2, r, mork, .75);
+  const stjarna = (a, b2, r, n, inre, f) => { x.fillStyle = f; x.beginPath(); for (let k = 0; k < n * 2; k++) { const v = -Math.PI / 2 + k * Math.PI / n, q = k % 2 ? r * inre : r; x.lineTo(a + Math.cos(v) * q, b2 + Math.sin(v) * q); } x.closePath(); x.fill(); }, hj = (a, b2, r, f) => { x.fillStyle = f; x.beginPath(); x.moveTo(a, b2 + r); x.bezierCurveTo(a - r * 1.6, b2 - r * .1, a - r * .8, b2 - r * 1.2, a, b2 - r * .35); x.bezierCurveTo(a + r * .8, b2 - r * 1.2, a + r * 1.6, b2 - r * .1, a, b2 + r); x.fill(); };
+  if (S.form === 'hjarta') for (const a of [8.5, 39.5]) hj(a, 31, 2.6, f1);
+  if (S.form === 'glitter') for (const [a, b2, r] of [[6.5, 29, .9], [9, 31.6, 1.2], [12, 29, .7], [7.6, 33.4, .6], [35.6, 29, .7], [38.4, 31.6, 1.2], [41.2, 29, .9], [40, 33.4, .6], [10, 28, .5], [38, 28, .5]]) stjarna(a, b2, r * 1.3, 4, .35, r > .8 ? f1 : f2);
+  if (S.form === 'morrhar') { for (const s of [-1, 1]) for (const [dy, v] of [[29.6, -.8], [31.6, 0], [33.6, .8]]) vag(f1, [[24 + s * 8, dy], [24 + s * 14, dy + v * .4], [24 + s * 20, dy + v * 1.6]], .5); x.fillStyle = f1; x.beginPath(); x.moveTo(21.8, 28.4); x.quadraticCurveTo(24, 27.4, 26.2, 28.4); x.quadraticCurveTo(25.4, 30.6, 24, 31.2); x.quadraticCurveTo(22.6, 30.6, 21.8, 28.4); x.fill(); }
+  if (S.form === 'stjarna') stjarna(38.8, 30.6, 4, 5, .45, f1);
+  if (S.form === 'snoflinga') for (const a of [8.8, 39.2]) for (let k = 0; k < 6; k++) { const v = k * Math.PI / 3, X = a + Math.cos(v) * 3.4, Y = 31 + Math.sin(v) * 3.4; vag(f2, [[a, 31], [(a + X) / 2, (31 + Y) / 2], [X, Y]], .5); prick(a + Math.cos(v) * 2.4, 31 + Math.sin(v) * 2.4, .55, f2); }
+  if (S.form === 'vinge') for (const s of [-1, 1]) for (const [a, b2, r, f, v] of [[18, 13.4, 3.1, f1, -.7], [19.4, 18.6, 2.3, f2, .5], [18.4, 13.2, 1.3, f2, -.7]]) { x.fillStyle = f; x.beginPath(); x.ellipse(24 + s * a, b2, r * .72, r, s * -v, 0, 7); x.fill(); }
 }
+const PI2 = Math.PI * 2;
 export class Docka {
   constructor(utseende = {}, kladsel = {}, bara = null) { this.bara = bara; this.rot = new T.Group(); this.led = {}; this.mesh = {}; for (const [n, q] of Object.entries(LED)) { const g = new T.Group(), f = FORALDER[n], o = f ? LED[f] : [0, 0, 0]; g.position.set(q[0] - o[0], q[1] - o[1], q[2] - o[2]); (f ? this.led[f] : this.rot).add(g); this.led[n] = g; }
-    this.c = document.createElement('canvas'); this.c.width = this.c.height = 48; this.tex = new T.CanvasTexture(this.c); this.tex.magFilter = this.tex.minFilter = T.NearestFilter; this.tex.generateMipmaps = false; this.tex.colorSpace = T.SRGBColorSpace;
-    const g = new Bygg().yta(10, 8, (u, v) => { const t = (u - .5) * 1.75, f = lerp(.95, 2.3, v); return [Math.sin(t) * Math.sin(f) * HR[0] * 1.012, HOJD - LED.huvud[1] + Math.cos(f) * HR[1] * 1.012, Math.cos(t) * Math.sin(f) * HR[2] * 1.02]; }).geo(), uv = g.getAttribute('uv'); for (let i = 0; i < uv.count; i++) { const x = g.getAttribute('position').getX(i), y = g.getAttribute('position').getY(i) - (HOJD - LED.huvud[1]); uv.setXY(i, x / .74 + .5, y / .74 + .56); }
-    this.ansikte = new T.Mesh(g, new T.MeshBasicMaterial({ map: this.tex, transparent: true, alphaTest: .05, polygonOffset: true, polygonOffsetFactor: -2 })); this.led.huvud.add(this.ansikte); if (bara && bara !== 'smink') this.ansikte.visible = false;
+    this.c = document.createElement('canvas'); this.medAnsikte = !bara || bara === 'smink' || bara === 'frisyr'; this.c.width = this.c.height = this.medAnsikte ? AN : 4; this.tex = new T.CanvasTexture(this.c); this.tex.anisotropy = 4; this.tex.colorSpace = T.SRGBColorSpace;
+    const g = new Bygg().yta(34, 28, (u, v) => { const q = huvudyta((u - .5) * 2.3, lerp(.72, 2.62, v), 1.006); return [q[0], q[1] - LED.huvud[1], q[2] + .003]; }, { fast: 1 }).geo(), uv = g.getAttribute('uv'); for (let i = 0; i < uv.count; i++) { const x = g.getAttribute('position').getX(i), y = g.getAttribute('position').getY(i) - (HOJD - LED.huvud[1]); uv.setXY(i, x / .74 + .5, y / .74 + .56); }
+    this.ansikte = new T.Mesh(g, new T.MeshStandardMaterial({ map: this.tex, transparent: true, roughness: .42, envMapIntensity: .6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); this.ansikte.renderOrder = 1; this.ansikte.receiveShadow = true; this.led.huvud.scale.setScalar(HUVUDSKALA); this.led.huvud.add(this.ansikte); if (bara && bara !== 'smink') this.ansikte.visible = false; this.tathet = bara ? .8 : 1;
     this.fas = Math.random() * 9; this.fart = 0; this.min = ''; this.blinkT = 2 + Math.random() * 3; this.satt(utseende, kladsel); }
   satt(utseende, kladsel) { this.u = { hud: 2, ansikte: 0, kropp: 0, ...utseende }; this.kladsel = kladsel || {}; this.ritaOm(); }
   ritaOm() {
-    const K = KROPPAR[this.u.kropp] || KROPPAR[0], hud = rgb(HUD[this.u.hud] || HUD[2]), led = hud.map((x) => x * .72), B = {}, b = (n) => (B[n] ||= new Bygg()), o = {}; this.K = K;
+    kval.q = this.tathet; const K = KROPPAR[this.u.kropp] || KROPPAR[0], hud = rgb(HUD[this.u.hud] || HUD[2]), led = hud.map((x) => x * .985), B = {}, b = (n) => (B[n] ||= new Bygg()), o = {}; this.K = K;
     for (const [p, v] of Object.entries(this.kladsel)) { const g = ALLA[v[0]]; if (g) o[p] = { ...g, f1: PALETT[v[1]] || PALETT[0], f2: PALETT[v[2]] || PALETT[0], mo: v[3] || 'slat' }; } this.o = o;
     const skinn = (n) => b(n).hem().penna(hud, hud, 'hud'), kula = (n, x, y, z, r) => b(n).penna(led, led, 'hud').klot(x, y, z, r, r, r, 8, 5);
     const hel = !this.bara || ['frisyr', 'smink', 'orhange', 'naglar', 'ring'].includes(this.bara); if (hel) {
@@ -58,20 +69,20 @@ export class Docka {
       b('lar' + s).hem().penna('#f6eadf', '#f0b9c4', 'prick', 0, 3.2).ringar([[1.34, .118 * K.b, .125 * K.b], [1.2, .114 * K.b, .12 * K.b]].map((r) => [...r, t * .125]), 9); skinn('lar' + s).ringar([[1.2, .112 * K.b, .117 * K.b], [1.05, .1 * K.b, .104 * K.b], [.86, .08, .082]].map((r) => [...r, t * .125]), 9); skinn('smal' + s).ringar([[.76, .076, .08], [.55, .083, .09], [.2, .05, .053]].map((r) => [...r, t * .125]), 9);
       this.hand(b('hand' + s), t, hud, o); if (!o.sko) skinn('fot' + s).yta(9, 5, (u, v) => { const a = u * Math.PI * 2, f = v * Math.PI; return [t * .125 + Math.sin(a) * Math.sin(f) * .062, .055 + Math.cos(f) * .055 * (Math.cos(a) > 0 ? .8 : 1.25), .05 + Math.cos(a) * Math.sin(f) * .13]; });
     }
-    skinn('huvud').yta(18, 11, (u, v) => { const a = u * Math.PI * 2, f = v * Math.PI, k = f > 1.7 ? 1 - (f - 1.7) * .17 : 1; return [Math.sin(a) * Math.sin(f) * HR[0] * k, HOJD + Math.cos(f) * HR[1], Math.cos(a) * Math.sin(f) * HR[2] * k]; }); for (const t of [1, -1]) b('huvud').klot(t * .425, HOJD - .06, 0, .05, .08, .05, 6, 4);
+    skinn('huvud').yta(64, 44, (u, v) => { const w = u * 2 - 1, a = Math.sign(w) * Math.pow(Math.abs(w), 1.35) * Math.PI; return huvudyta(a, v * Math.PI); }, { fast: 1 }); for (const t of [1, -1]) b('huvud').klot(t * .425, HOJD - .06, 0, .05, .08, .05, 6, 4);
     }
     if (this.bara) for (const n in B) if (!(n === 'huvud' && ['frisyr', 'smink', 'orhange'].includes(this.bara)) && !(/^hand/.test(n) && ['naglar', 'ring'].includes(this.bara))) delete B[n];
     const d = { b, K, o }; kladPa(d); harPa(d); smyckePa(d);
     for (const n in this.mesh) { this.led[n].remove(this.mesh[n]); this.mesh[n].geometry.dispose(); } this.mesh = {};
     for (const n in B) { if (B[n].tom()) continue; const m = B[n].mesh(), q = LED[n]; m.geometry.translate(-q[0], -q[1], -q[2]); this.led[n].add(m); this.mesh[n] = m; }
-    this.lyft = d.lyft || 0; this.rot.scale.set(1, K.h, 1); this.kjol = d.kjol || 0; this.vidd = d.vidd || 0; this.rymd = !!d.vinge; this.ansiktsbild();
+    this.lyft = d.lyft || 0; this.rot.scale.set(1, K.h * RESNING, 1); kval.q = 1; this.kjol = d.kjol || 0; this.vidd = d.vidd || 0; this.rymd = !!d.vinge; this.ansiktsbild();
   }
   hand(B, t, hud, o) {   // stor hand med fyra fingrar och en tumme, så att naglar och ringar syns
     const h = o.armband?.form.typ; if (h === 'vante' || h === 'handske') return; B.hem().penna(hud, hud, 'hud').klot(t * .3, 1.29, 0, .036, .062, .056, 7, 5); const N = o.naglar?.form;
     for (let i = 0; i < 5; i++) { const tum = i === 4, z = tum ? .062 : .039 - i * .026, l = tum ? .055 : [.075, .09, .085, .066][i], y = tum ? 1.3 : 1.245, vx = tum ? .3 : 0; B.penna(hud, hud, 'hud').ror([[t * .3, y, z], [t * (.3 - vx * .02), y - l * .55, z * (tum ? 1.25 : 1.12)], [t * (.3 - .012), y - l, z * (tum ? 1.3 : 1.16)]], (v) => .0145 - v * .002, 5); B.klot(t * .288, y - l, z * (tum ? 1.3 : 1.16), .0135, .0135, .0135, 5, 4);
       if (N) { const lang = N.typ === 'kort' ? .012 : N.typ === 'klo' ? .055 : .034, f = N.monster === 'prick' ? (i % 2 ? o.naglar.f1 : o.naglar.f2) : N.monster === 'rand' ? (i % 2 ? o.naglar.f2 : o.naglar.f1) : N.monster === 'tona' ? rgb(o.naglar.f1).map((c, k) => lerp(c, rgb(o.naglar.f2)[k], i / 4)) : o.naglar.f1, X = t * (.3 + .004), Y = y - l - .004, Z = z * (tum ? 1.3 : 1.16); B.penna(f, f, 'hud', N.monster === 'glitter' ? .8 : .45); B.lada(X, Y - lang / 2, Z, .02, lang + .016, .024, 1); if (N.typ !== 'kort') { B.flytta(X, Y - lang - .008, Z, Math.PI); B.penna(N.spets ? o.naglar.f2 : f, f, 'hud', .5).lada(0, .009, 0, .02, .02, .024, N.typ === 'klo' ? .15 : .55); B.hem(); } } }
   }
-  ansiktsbild() { rutaAnsikte(this.c, this.u, this.o.smink, this.min, this.o.frisyr?.f1); this.tex.needsUpdate = true; }
+  ansiktsbild() { if (this.medAnsikte) rutaAnsikte(this.c, this.u, this.o.smink, this.min, this.o.frisyr?.f1); else return; this.tex.needsUpdate = true; }
   minen(m) { if (m !== this.min) { this.min = m; this.ansiktsbild(); } }
   // rörelser: gång, vila och poser. mal = vinklar per led som lederna glider mot
   rora(dt, t, { gang = 0, pose = null, posT = 0 } = {}) {

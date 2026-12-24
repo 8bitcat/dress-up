@@ -1,0 +1,2 @@
+// node tools/dockbild.cjs <ut.png> <json-lista> [frågesträng] [bredd] [höjd]
+const { starta } = require('./pw.cjs'); (async () => { const [, , ut, l, q = '', w = 1200, h = 800] = process.argv, S = await starta({ w: +w, h: +h, dpr: 1 }), p = await S.ny({ w: +w, h: +h, dpr: 1 }); await p.goto(S.bas + 'prov4.html?l=' + encodeURIComponent(l) + '&' + q); await p.waitForFunction(() => window.klar, null, { timeout: 30000 }).catch(() => {}); await p.screenshot({ path: ut }); console.log(p.fel.slice(0, 6).join('\n').slice(0, 1800)); await S.slut(); })();

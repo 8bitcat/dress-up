@@ -1,5 +1,5 @@
 // Världen på skärmen: ljus, kamera, dockhuset, catwalken, dockorna och knapparna som kastas.
-import { T, Bygg, lerp } from './form.js';
+import { T, Bygg, lerp, omgivning } from './form.js';
 import { Docka } from './docka.js';
 import { Hus, VAN, vag, stalle, mitt, rumVid, SCH, BRED, FRAM, BAK, RUMLISTA, STALLEN } from './hus.js';
 import { Scen, pall, SITT, START, SLUT } from './scen.js';
@@ -7,7 +7,7 @@ import { skyltBild } from './bilder.js';
 const V = new T.Vector3(), FART = 7.4;
 export class Varld {
   constructor(duk) {
-    const r = this.r = new T.WebGLRenderer({ canvas: duk, antialias: true, powerPreference: 'high-performance' }); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; this.sc = new T.Scene(); this.bg = new T.Color('#2b2140'); this.sc.background = this.bg;
+    const r = this.r = new T.WebGLRenderer({ canvas: duk, antialias: true, powerPreference: 'high-performance' }); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.02; this.sc = new T.Scene(); this.sc.environment = omgivning(r); this.sc.environmentIntensity = .55; this.bg = new T.Color('#2b2140'); this.sc.background = this.bg;
     this.hemi = new T.HemisphereLight('#fff4e2', '#b08a8e', 2.1); this.sol = new T.DirectionalLight('#fff0d6', 1.7); this.sol.castShadow = true; this.sol.shadow.mapSize.set(1536, 1536); this.sol.shadow.bias = -.001; this.sol.shadow.normalBias = .03; this.sc.add(this.hemi, this.sol, this.sol.target);
     this.cam = new T.PerspectiveCamera(32, 1, .1, 220); this.hus = new Hus(skyltBild); this.sc.add(this.hus.rot); this.stjarnor(); this.dockor = new Map(); this.scenen = null; this.plats = 'hus'; this.k = { x: 0, y: 6, z: 30, tx: 0, ty: 6, tz: -1, oy: 0 }; this.kmal = { ...this.k }; this.t = 0; this.flyg = []; this.konf = []; this.nere = 0; this.storlek(); addEventListener('resize', () => this.storlek());
     this.knappG = new Bygg().penna('#ffffff', '#ffffff', 'slat', .25).ringar([[.06, .001, .001], [.05, .13, .13], [.08, .17, .17], [0, .2, .2]], 10).geo(); this.ljusen('hus');
