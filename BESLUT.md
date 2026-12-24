@@ -20,3 +20,8 @@ Rekommenderade val utan att fråga (uppdraget 2026-12-24, start-1798115513996).
 - 24 dec: Servern för flera spelare ligger hos Hetzner, på samma maskin som statistiken (Carl: «flytta allting till samma ställe som statistikservern»). Cloudflare tog inte emot fler Durable Objects. Ingen ny kostnad.
 - 24 dec: Appikonen är dockan med tekopp på huvudet på det månbelysta taket. Den syns tydligt i litet format och liknar inget annat klädspel.
 - 24 dec: Kategori Games → Casual, Role Playing. Köpens priser: 0,99 / 4,99 / 2,99 / 2,99 / 1,99 / 19,99 dollar, samma som butiken i spelet räknar med.
+- 24 dec: UX-kontrollen är gjord i två varv av två fristående granskare (14 och 18 fynd). Alla är rättade och har prov i `tools/uxprov.cjs`. Varv två hittade ett stopp i guiden; därför fryser klockan aldrig efter att man tryckt på Klar.
+- 24 dec: Klädbytet byter inte frisyr och smink, så att ingen står utan hår. I Duo räknas bara de två bästa paren som pallplats.
+- 24 dec: Med en vän: två telefoner provade mot den riktiga servern (vänkod, eget rum, samma visning, tappat nät), 8 av 8 godkända.
+- 24 dec: Balansen är I BALANS, 14 av 18 mål. De fyra andra gäller väntetider och en särskild köpvaluta, som spelet inte har.
+- 24 dec: Mätningen är provad på riktigt under namnet prov-dollhouserunway.
