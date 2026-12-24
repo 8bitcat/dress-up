@@ -39,16 +39,17 @@ function rutaAnsikte(c, { ansikte = 0, hud = 2 }, smink, min) {
   if (S.form === 'vinge') { p(2, 11, 5, 5, f1); p(3, 17, 4, 4, f2); p(41, 11, 5, 5, f1); p(41, 17, 4, 4, f2); p(4, 13, 2, 2, f2); p(42, 13, 2, 2, f2); }
 }
 export class Docka {
-  constructor(utseende = {}, kladsel = {}) { this.rot = new T.Group(); this.led = {}; this.mesh = {}; for (const [n, q] of Object.entries(LED)) { const g = new T.Group(), f = FORALDER[n], o = f ? LED[f] : [0, 0, 0]; g.position.set(q[0] - o[0], q[1] - o[1], q[2] - o[2]); (f ? this.led[f] : this.rot).add(g); this.led[n] = g; }
+  constructor(utseende = {}, kladsel = {}, bara = null) { this.bara = bara; this.rot = new T.Group(); this.led = {}; this.mesh = {}; for (const [n, q] of Object.entries(LED)) { const g = new T.Group(), f = FORALDER[n], o = f ? LED[f] : [0, 0, 0]; g.position.set(q[0] - o[0], q[1] - o[1], q[2] - o[2]); (f ? this.led[f] : this.rot).add(g); this.led[n] = g; }
     this.c = document.createElement('canvas'); this.c.width = this.c.height = 48; this.tex = new T.CanvasTexture(this.c); this.tex.magFilter = this.tex.minFilter = T.NearestFilter; this.tex.generateMipmaps = false; this.tex.colorSpace = T.SRGBColorSpace;
     const g = new Bygg().yta(10, 8, (u, v) => { const t = (u - .5) * 1.75, f = lerp(.95, 2.3, v); return [Math.sin(t) * Math.sin(f) * HR[0] * 1.012, HOJD - LED.huvud[1] + Math.cos(f) * HR[1] * 1.012, Math.cos(t) * Math.sin(f) * HR[2] * 1.02]; }).geo(), uv = g.getAttribute('uv'); for (let i = 0; i < uv.count; i++) { const x = g.getAttribute('position').getX(i), y = g.getAttribute('position').getY(i) - (HOJD - LED.huvud[1]); uv.setXY(i, x / .74 + .5, y / .74 + .56); }
-    this.ansikte = new T.Mesh(g, new T.MeshBasicMaterial({ map: this.tex, transparent: true, alphaTest: .05, polygonOffset: true, polygonOffsetFactor: -2 })); this.led.huvud.add(this.ansikte);
+    this.ansikte = new T.Mesh(g, new T.MeshBasicMaterial({ map: this.tex, transparent: true, alphaTest: .05, polygonOffset: true, polygonOffsetFactor: -2 })); this.led.huvud.add(this.ansikte); if (bara && bara !== 'smink') this.ansikte.visible = false;
     this.fas = Math.random() * 9; this.fart = 0; this.min = ''; this.blinkT = 2 + Math.random() * 3; this.satt(utseende, kladsel); }
   satt(utseende, kladsel) { this.u = { hud: 2, ansikte: 0, kropp: 0, ...utseende }; this.kladsel = kladsel || {}; this.ritaOm(); }
   ritaOm() {
     const K = KROPPAR[this.u.kropp] || KROPPAR[0], hud = rgb(HUD[this.u.hud] || HUD[2]), led = hud.map((x) => x * .72), B = {}, b = (n) => (B[n] ||= new Bygg()), o = {}; this.K = K;
     for (const [p, v] of Object.entries(this.kladsel)) { const g = ALLA[v[0]]; if (g) o[p] = { ...g, f1: PALETT[v[1]] || PALETT[0], f2: PALETT[v[2]] || PALETT[0], mo: v[3] || 'slat' }; } this.o = o;
     const skinn = (n) => b(n).hem().penna(hud, hud, 'hud'), kula = (n, x, y, z, r) => b(n).penna(led, led, 'hud').klot(x, y, z, r, r, r, 8, 6);
+    const hel = !this.bara || ['frisyr', 'smink', 'orhange', 'naglar', 'ring'].includes(this.bara); if (hel) {
     // kroppen med ett fast underplagg i gräddvitt
     skinn('bal').ringar([[2.4, .08, .08], ...PROFIL.slice(1, 5).map(([y]) => [y, ...kroppen(y, K.b)])], 12); b('bal').penna('#efe6d8', '#efe6d8', 'hud').ringar(PROFIL.slice(4).map(([y]) => [y, ...kroppen(y, K.b).map((r) => r * 1.004)]), 12);
     for (const [s, t] of [['V', 1], ['H', -1]]) {
@@ -58,6 +59,8 @@ export class Docka {
       this.hand(b('hand' + s), t, hud, o); if (!o.sko) skinn('fot' + s).yta(9, 5, (u, v) => { const a = u * Math.PI * 2, f = v * Math.PI; return [t * .125 + Math.sin(a) * Math.sin(f) * .062, .055 + Math.cos(f) * .055 * (Math.cos(a) > 0 ? .8 : 1.25), .05 + Math.cos(a) * Math.sin(f) * .13]; });
     }
     skinn('huvud').yta(14, 10, (u, v) => { const a = u * Math.PI * 2, f = v * Math.PI, k = f > 1.7 ? 1 - (f - 1.7) * .17 : 1; return [Math.sin(a) * Math.sin(f) * HR[0] * k, HOJD + Math.cos(f) * HR[1], Math.cos(a) * Math.sin(f) * HR[2] * k]; }); for (const t of [1, -1]) b('huvud').klot(t * .425, HOJD - .06, 0, .05, .08, .05, 6, 4);
+    }
+    if (this.bara) for (const n in B) if (!(n === 'huvud' && ['frisyr', 'smink', 'orhange'].includes(this.bara)) && !(/^hand/.test(n) && ['naglar', 'ring'].includes(this.bara))) delete B[n];
     const d = { b, K, o }; kladPa(d); harPa(d); smyckePa(d);
     for (const n in this.mesh) { this.led[n].remove(this.mesh[n]); this.mesh[n].geometry.dispose(); } this.mesh = {};
     for (const n in B) { if (B[n].tom()) continue; const m = B[n].mesh(), q = LED[n]; m.geometry.translate(-q[0], -q[1], -q[2]); this.led[n].add(m); this.mesh[n] = m; }

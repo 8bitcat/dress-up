@@ -53,6 +53,7 @@ export class Visning {
   steg(nu) {
     // husdockorna klär sig bit för bit medan tiden går
     if (this.fas === 'kla') { const kvar = (this.slutar - nu) / this.klatid(); for (const x of this.d) if (x.hus) { x.mal ||= husdockaKlar(this.tema, x.smak, this.slump, this.niva); const l = PLATS.filter((p) => x.mal[p]), n = Math.min(l.length, Math.floor((1 - kvar) * 1.25 * l.length)); if (Object.keys(x.kladsel).length < n) { x.kladsel = Object.fromEntries(l.slice(0, n).map((p) => [p, x.mal[p]])); x.rum = RUMSRUNDA[Math.floor(this.slump() * 5)]; this.handelser.push(['kladd', x.id]); } }
+      if (this.vrid === 'byte' && !this.bytt && kvar < .5) { this.bytt = true; const l = this.d.map((x) => x.kladsel); this.d.forEach((x, i) => { x.kladsel = l[(i + 1) % l.length]; if (x.hus) x.mal = { ...x.mal, ...Object.fromEntries(Object.entries(x.kladsel).slice(0, 4)) }; }); this.handelser.push(['bytt']); }
       const m = this.d.filter((x) => !x.hus); if (m.length && m.every((x) => x.klar) && this.slutar - nu > TID.klaraVanta * 1000) this.slutar = nu + TID.klaraVanta * 1000; }
     if (nu < this.slutar) return false;
     if (this.fas === 'tema') { this.fas = 'kla'; this.slutar = nu + this.klatid(); }

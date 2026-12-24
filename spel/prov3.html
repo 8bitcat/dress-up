@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#2b2140}canvas{display:block;width:100vw;height:100vh}</style><body><canvas id=d></canvas><script type="module">
+import { Varld } from './js/varld.js'; import { husdockaKlar, slumpFro } from './js/visning.js'; import { TEMAN } from './js/teman.js';
+const q = new URLSearchParams(location.search), v = new Varld(document.getElementById('d')), s = slumpFro(+(q.get('fro') || 5)); window.v = v; for (let i = 0; i < 6; i++) v.docka(i ? 'd' + i : 'jag', { hud: i, ansikte: i % 6, kropp: i % 3 }, husdockaKlar(TEMAN[i * 3 + 1].id, .8, s, 30));
+v.tillScen(q.get('scen')); const ids = ['jag', 'd1', 'd2', 'd3', 'd4', 'd5']; if (q.get('pall')) { v.tillPall(ids); v.kamScen('pall', .45); } else { v.sitt(ids.slice(1)); v.catwalk(v.dockor.get('jag'), +(q.get('t') || 3.6), q.get('pose') || 'hand', 7); v.kamScen(q.get('nara') ? 'nara' : 'hel', .2); } v.hopp(); for (let i = 0; i < 20; i++) v.steg(.05, 1 + i * .05); window.klar = { tri: v.r.info.render.triangles, anrop: v.r.info.render.calls };
+</script>
