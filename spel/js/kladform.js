@@ -39,7 +39,7 @@ export function topp(d, g, o = {}) {
 }
 // kjolen: från midjan ner. Längd 1 = golvet
 export function kjolform(d, g, F, { midja = 1.735, ut = .024, linning = true } = {}) {
-  const B = d.b('bal'), fot = d.lyft || 0, L = F.langd ?? .5, lag = Math.max(1, F.lager || 1), bas = lerp(1.62, .05 - fot * .5, L), vid = F.vid ?? .3;
+  const B = d.b('kjol'), fot = d.lyft || 0, L = F.langd ?? .5, lag = Math.max(1, F.lager || 1), bas = lerp(1.62, .05 - fot * .5, L), vid = F.vid ?? .3;
   const rad = (y, ner, vv) => { const [rx, rz] = kroppen(Math.max(y, 1.5), d.K.b), t = Math.max(0, (midja - y) / (midja - ner)); return [rx + ut + vv * .5 * Math.pow(t, F.fisk ? 4 : .85), rz + ut + vv * .5 * Math.pow(t, F.fisk ? 4 : .85), t]; };
   const vag = F.veck ? 0 : Math.max(5, Math.round(5 + vid * 5));
   for (let k = 0; k < lag; k++) {

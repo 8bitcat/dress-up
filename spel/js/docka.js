@@ -8,8 +8,8 @@ import { harPa } from './har.js';
 import { smyckePa } from './smycken.js';
 export const PALETT = FARGER.flatMap((f) => f[1]);
 export const HUD = ['#fbe0cf', '#f6cfb3', '#eab98f', '#d99f72', '#c1845a', '#a16a45', '#7f4f34', '#5f3a29', '#9fd3c7', '#c9b8ec'];   // de två sista är målat trä: mint och syren
-export const LED = { bal: [0, 1.42, 0], huvud: [0, 2.3, 0], axelV: [.3, 2.13, 0], armV: [.3, 1.74, 0], handV: [.3, 1.37, 0], axelH: [-.3, 2.13, 0], armH: [-.3, 1.74, 0], handH: [-.3, 1.37, 0], larV: [.125, 1.4, 0], smalV: [.125, .8, 0], fotV: [.125, .15, 0], larH: [-.125, 1.4, 0], smalH: [-.125, .8, 0], fotH: [-.125, .15, 0] };
-const FORALDER = { huvud: 'bal', axelV: 'bal', axelH: 'bal', armV: 'axelV', armH: 'axelH', handV: 'armV', handH: 'armH', larV: 'bal', larH: 'bal', smalV: 'larV', smalH: 'larH', fotV: 'smalV', fotH: 'smalH' };
+export const LED = { bal: [0, 1.42, 0], huvud: [0, 2.3, 0], axelV: [.3, 2.13, 0], armV: [.3, 1.74, 0], handV: [.3, 1.37, 0], axelH: [-.3, 2.13, 0], armH: [-.3, 1.74, 0], handH: [-.3, 1.37, 0], larV: [.125, 1.4, 0], smalV: [.125, .8, 0], fotV: [.125, .15, 0], larH: [-.125, 1.4, 0], smalH: [-.125, .8, 0], fotH: [-.125, .15, 0], kjol: [0, 1.7, 0] };
+const FORALDER = { huvud: 'bal', axelV: 'bal', axelH: 'bal', armV: 'axelV', armH: 'axelH', handV: 'armV', handH: 'armH', larV: 'bal', larH: 'bal', smalV: 'larV', smalH: 'larH', fotV: 'smalV', fotH: 'smalH', kjol: 'bal' };
 const HOJD = HUVUD.y, HR = HUVUD.r;
 export { KROPPAR, HUVUD };
 // --- ansiktet: målat mjukt på en böjd yta framför huvudet. Måtten är i ett rutnät 48×48.
@@ -91,13 +91,22 @@ export class Docka {
     satt('bal', a * .06 + and * .4, s(w) * .09 * a, s(t * .9 + this.fas) * .015 * (1 - a)); satt('huvud', -a * .04 - and, s(t * .53 + this.fas) * .16 * (1 - a), s(t * .7 + this.fas) * .03);
     satt('axelV', s(w) * .75 * a, 0, .13 + and + this.vidd * .42); satt('axelH', -s(w) * .75 * a, 0, -.13 - and - this.vidd * .42); satt('armV', -.16 - a * .5); satt('armH', -.16 - a * .5); satt('handV'); satt('handH');
     satt('larV', -s(w) * .72 * a * stel); satt('larH', s(w) * .72 * a * stel); satt('smalV', Math.max(0, s(w + 1.1)) * .95 * a * stel); satt('smalH', Math.max(0, -s(w + 1.1)) * .95 * a * stel); satt('fotV', -m.larV[0] * .3); satt('fotH', -m.larH[0] * .3);
-    let hopp = Math.abs(s(w)) * .05 * a, vrid = 0, luta = 0; if (pose) { const P = POS[pose]; if (P) { const r = P(posT, satt, m) || {}; hopp = r.hopp || 0; vrid = r.vrid || 0; luta = r.luta || 0; } }
+    let hopp = Math.abs(s(w)) * .05 * a, vrid = 0, luta = 0; if (pose) { const P = POS[pose]; if (P) { const r = P(posT, satt, m) || {}; hopp = r.hopp || 0; vrid = r.vrid || 0; luta = r.luta || 0; }
+      // i en lång kjol hålls benen närmare varandra, annars går knäna genom tyget
+      if (this.kjol > .5) { for (const b of ['larV', 'larH']) if (m[b]) m[b] = [m[b][0] * .42, 0, m[b][2] * .38]; for (const b of ['smalV', 'smalH']) if (m[b]) m[b] = [m[b][0] * .16, 0, m[b][2] * .2]; if (pose === 'nigning') hopp *= .6; } }
     // handen hålls upp mot kameran när man väljer naglar, ringar och armband
     if (this.visarHand) { const s2 = this.visarHand, S2 = s2 > 0 ? 'V' : 'H'; m['axel' + S2] = [-.35, 0, s2 * .42]; m['arm' + S2] = [-.25, 0, s2 * 2.35]; m['hand' + S2] = [0, -s2 * 1.45, 0]; m.huvud = [.04, s2 * .28, s2 * .05]; }
     if (this.hoger && !(this.visarHand < 0)) { m.axelH = [-.62, 0, -.28]; m.armH = [-.75, 0, 0]; } const k = 1 - Math.exp(-dt * 13);
     for (const n in m) { const r = L[n].rotation; r.x += (m[n][0] - r.x) * k; r.y += (m[n][1] - r.y) * k; r.z += (m[n][2] - r.z) * k; }
-    this.hopp = lerp(this.hopp || 0, hopp, k); this.vrid = pose ? vrid : 0; L.bal.position.y = LED.bal[1] + this.lyft + this.hopp; L.bal.rotation.y += 0; this.inre ||= 0; this.rot.children[0].position.x = luta;
+    if (this.mesh.kjol) this.kjolen(dt, w, a, pose); this.hopp = lerp(this.hopp || 0, hopp, k); this.vrid = pose ? vrid : 0; L.bal.position.y = LED.bal[1] + this.lyft + this.hopp; L.bal.rotation.y += 0; this.inre ||= 0; this.rot.children[0].position.x = luta;
     if (t < this.blinkT - 6) this.blinkT = t + 1; if (t > this.blinkT) { if (this.min === 'blink') { this.minen(this.vilomin || ''); this.blinkT = t + 1.8 + Math.random() * 3.4; } else if (this.min === (this.vilomin || '')) { this.minen('blink'); this.blinkT = t + .13; } }
+  }
+  // kjolen hänger i midjan och skjuvas: den svänger med stegen, släpar efter i farten och ger plats åt ett lyft ben
+  kjolen(dt, w, a, pose) {
+    const L = this.led, V = L.larV.rotation, H = L.larH.rotation, q = this.sving ||= { x: 0, z: 0, vx: 0, vz: 0, s: 0 }, d = Math.min(.034, dt), fram = Math.max(0, -V.x, -H.x), bak = Math.max(0, V.x, H.x), lang = this.kjol > .5 ? 1 : .7, S = Math.sin;
+    const mx = -S(w) * .13 * a * lang + (pose ? -(V.z + H.z) * .6 : 0), mz = a * (.07 + S(w * 2) * .045) + (pose ? (bak - fram) * .5 : 0);
+    for (let i = 0; i < 2; i++) { q.vx += ((mx - q.x) * 120 - q.vx * 11) * d / 2; q.vz += ((mz - q.z) * 120 - q.vz * 11) * d / 2; q.x += q.vx * d / 2; q.z += q.vz * d / 2; }
+    q.s += ((pose === 'snurr' || pose === 'balett' ? .1 : pose ? Math.min(.08, (fram + bak) * .16) : 0) - q.s) * Math.min(1, dt * 6); const G = L.kjol, p = G.position; G.matrixAutoUpdate = false; G.matrix.set(1 + q.s, q.x, 0, p.x, 0, 1, 0, p.y, 0, q.z, 1 + q.s, p.z, 0, 0, 0, 1); G.matrixWorldNeedsUpdate = true;
   }
   slapp() { for (const n in this.mesh) this.mesh[n].geometry.dispose(); this.tex.dispose(); this.ansikte.geometry.dispose(); this.ansikte.material.dispose(); this.rot.removeFromParent(); }
 }
@@ -111,7 +120,9 @@ export const POS = {
   tanka: (t, s) => { s('axelH', -1.05, 0, .22); s('armH', -2.0, 0, 0); s('axelV', -.55, 0, -.45); s('armV', -1.1, 0, -.7); s('huvud', -.12, .28 + Math.sin(t * 1.5) * .1, .12); },
   hopp: (t, s) => { const h = Math.abs(Math.sin(t * 5)); s('axelV', 0, 0, 2.1 + h * .4); s('axelH', 0, 0, -2.1 - h * .4); s('smalV', h * 1.5); s('smalH', h * 1.5); s('larV', -h * .4); s('larH', -h * .4); return { hopp: h * .42 }; },
   flygel: (t, s) => { const f = Math.sin(t * 6) * .4; s('axelV', .2, 0, 1.5 + f); s('axelH', .2, 0, -1.5 - f); s('armV', 0, 0, .3 - f * .6); s('armH', 0, 0, -.3 + f * .6); s('larH', .5); s('smalH', .7); s('bal', .16); return { hopp: .1 + Math.sin(t * 6) * .05 }; },
-  kung: (t, s) => { s('axelV', .25, 0, .68); s('armV', 0, 0, -1.45); s('axelH', .25, 0, -.68); s('armH', 0, 0, 1.45); s('larV', -.1, 0, .2); s('larH', .05, 0, -.2); s('huvud', -.16, Math.sin(t * 1.3) * .35); s('bal', -.06); },
+  kung: (t, s) => { const v = Math.sin(t * 2.1); s('axelV', .25, 0, .68); s('armV', 0, 0, -1.45); s('axelH', -.1, 0, -2.2 - v * .1); s('armH', -.2, 0, -.55 + v * .28); s('handH', 0, Math.sin(t * 6.3) * .7, 0); s('larV', -.1, 0, .16); s('larH', .05, 0, -.12); s('huvud', -.14 + Math.max(0, Math.sin(t * 1.1)) * .22, v * .3, v * .06); s('bal', -.05, v * .16, v * .05); },
+  klapp: (t, s) => { const k = Math.abs(Math.sin(t * 7)); for (const [n, q] of [['V', 1], ['H', -1]]) { s('axel' + n, -.72, 0, q * (.12 - .1 * (1 - k))); s('arm' + n, -1.25, 0, q * (-.62 + k * .34)); s('hand' + n, -.2, q * .3, 0); } s('huvud', -.05, Math.sin(t * 1.7) * .16, Math.sin(t * 3.5) * .05); s('bal', .03, 0, Math.sin(t * 3.5) * .035); return { hopp: k * .03 }; },
+  provar: (t, s) => { const v = Math.sin(t * 2.4); s('axelV', -.35, 0, 2.35); s('armV', -.9, 0, .7); s('axelH', -.35, 0, -2.35); s('armH', -.9, 0, -.7); s('huvud', -.04, v * .4, v * .07); s('bal', 0, v * .22); },
   robot: (t, s) => { const k = Math.floor(t * 2.6) % 4; s('axelV', [-1.5, 0, -1.5, 0][k], 0, [.05, 1.5, .05, 1.5][k]); s('armV', [0, -1.5, -1.5, 0][k]); s('axelH', [0, -1.5, 0, -1.5][k], 0, [-1.5, -.05, -1.5, -.05][k]); s('armH', [-1.5, 0, 0, -1.5][k]); s('huvud', 0, [.5, 0, -.5, 0][k]); s('bal', 0, [.25, 0, -.25, 0][k]); },
   balett: (t, s) => { s('axelV', 0, 0, 2.75); s('axelH', 0, 0, -2.75); s('armV', 0, 0, .7); s('armH', 0, 0, -.7); s('larV', -.3, 0, 1.0); s('smalV', 0, 0, -1.75); return { vrid: t * 2.6, hopp: .07 }; },
   triumf: (t, s) => { const p = Math.abs(Math.sin(t * 6)) * .15; s('axelH', -.2, 0, -2.9 - p); s('armH', 0, 0, .1); s('axelV', .2, 0, .68); s('armV', 0, 0, -1.4); s('larV', -.5, 0, .1); s('smalV', .75); s('huvud', -.22, 0, -.05); s('bal', -.08); return { hopp: p * .3 }; },

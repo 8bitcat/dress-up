@@ -111,3 +111,4 @@ h1, h2, h3, .dy { font-family: Dyna, sans-serif; font-weight: 600; line-height: 
 .tip .pb { width: 40px; height: 40px; vertical-align: middle; margin: -4px 0 -4px 3px; background: #ffedc4; border-radius: 10px; }
 #namn .skynke { background: #2b2140d9; padding: 7px 12px 8px; border-radius: 14px; text-align: center; font-size: 12px; border: 2px dashed #ffffff40; } #namn .skynke b { display: block; font-size: 15px; } #namn .skynke span { display: block; opacity: .9; } #namn .skynke .ik { margin: 0 0 2px; }
 .ruta .allt8 .pb { width: 62px; height: 62px; }
+.ik.guldk { width: 17px; height: 17px; margin: -4px 3px 0 0; } .namnskylt .guldk { width: 24px; height: 24px; margin: -4px 0 0 7px; }
