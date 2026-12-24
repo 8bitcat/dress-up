@@ -13,3 +13,6 @@ Ett klädspel i 3D: dockorna i ett gammalt dockhus vaknar vid midnatt och hålle
 - **Läge 24 dec:** 1.0 (1) väntar på App Review.
 - **Köp:** alla sex är provade mot låtsasbutik (Köpkollen). Ett riktigt köp i TestFlight är INTE gjort.
 - **Notiser:** kedjan till Apple svarar, men ingen notis är sedd på en riktig telefon än.
+- **Omritningen (24 dec, grenen `omritning`):** före och efter på https://kingensdator.taildec823.ts.net/rapport/dress-up-omritning/. Bilderna tas med `node tools/omr.cjs efter [abcd]`, ikon och startbild med `node tools/ikon.cjs spel/assets/ui`, byggtiden mäts med `tools/byggtid.cjs`.
+- **När 1.0 är godkänd:** skicka in 1.0.1 direkt med ny appikon och nya App Store-bilder (`tools/storebilder.cjs` på alla 15 språk). Butiken visar den gamla grafiken tills dess.
+- **Känt sedan tidigare:** `uxprov` faller på «sökrutan syns» även före omritningen.

@@ -26,3 +26,10 @@ Rekommenderade val utan att fråga (uppdraget 2026-12-24, start-1798115513996).
 - 24 dec: Balansen är I BALANS, 14 av 18 mål. De fyra andra gäller väntetider och en särskild köpvaluta, som spelet inte har.
 - 24 dec: Mätningen är provad på riktigt under namnet prov-dollhouserunway.
 - 24 dec: 1.0 bygge 1 är VALID, ute i TestFlight och inskickad till App Review med alla sex köpen. Släpps av sig själv efter godkännandet. Under granskningen släpps ingen självuppdatering; ändringar går som nytt bygge till TestFlight.
+
+## Omritningen (24 dec 2026, Opus 5.6)
+- Stilen behålls: low poly med pixlade tyger. Allt var redan ritat av Opus 5.6, så bara det svaga ritades om.
+- Runda ytor har mjuka normaler med skarpa fållar. En docka tar 13 ms att bygga (förut 9), eftersom huvud och leder har fler ytor.
+- Naglar, ringar och armband visas med handen upp mot kameran. Bär dockan en väska visas den andra handen.
+- Tavlan rakt bakom dockan göms i närbild, eftersom den såg ut som en hatt.
+- Underplagget har fått prickar och korta ben.

@@ -16,14 +16,24 @@ export class Bygg {
   fyr(a, b, c, d, n) { this.tri(a, b, c, n); this.tri(a, c, d, n); }
   // en böjd yta: f(u, v) → [x, y, z] med u och v 0–1. UV följer den verkliga längden så att mönstret inte sträcks. ton(u, v) mörknar i veck.
   yta(nu, nv, f, { ton = null, runt = null, baksida = 0 } = {}) {
-    const g = []; for (let j = 0; j <= nv; j++) { const r = []; for (let i = 0; i <= nu; i++) { const q = f(i / nu, j / nv); r.push([q[0], q[1], q[2], 0, 0, ton ? ton(i / nu, j / nv) : 1]); } g.push(r); }
-    let omk = runt; if (omk == null) { omk = 0; const r = g[Math.floor(nv / 2)]; for (let i = 1; i <= nu; i++) omk += Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1], r[i][2] - r[i - 1][2]); } omk = Math.max(1, Math.round(omk * this.tat)) / this.tat;
-    let v = 0; for (let j = 0; j <= nv; j++) { if (j) { const k = Math.floor(nu / 4); v += Math.hypot(...[0, 1, 2].map((x) => g[j][k][x] - g[j - 1][k][x])); } for (let i = 0; i <= nu; i++) { g[j][i][3] = i / nu * omk; g[j][i][4] = -v; } }
+    const r = nu + 1, n = r * (nv + 1), P = new Float64Array(n * 3), TN = new Float64Array(n), U = new Float64Array(r), VV = new Float64Array(nv + 1), e = this.M?.elements;
+    for (let j = 0, q = 0; j <= nv; j++) for (let i = 0; i <= nu; i++, q++) { const h = f(i / nu, j / nv); P[q * 3] = h[0]; P[q * 3 + 1] = h[1]; P[q * 3 + 2] = h[2]; TN[q] = ton ? ton(i / nu, j / nv) : 1; }
+    const av = (a, b) => Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]), mi = Math.floor(nv / 2) * r, lika = (a, b) => av(a, b) < 1e-4;
+    let omk = runt; if (omk == null) { omk = 0; for (let i = 1; i <= nu; i++) omk += av(mi + i, mi + i - 1); } omk = Math.max(1, Math.round(omk * this.tat)) / this.tat;
+    const kv = Math.floor(nu / 4); for (let i = 0; i <= nu; i++) U[i] = i / nu * omk * this.tat; for (let j = 1; j <= nv; j++) VV[j] = VV[j - 1] - av(j * r + kv, (j - 1) * r + kv) * this.tat;
+    const sluten = lika(mi, mi + nu), stangd = nv > 2 && lika(0, nv * r) && lika(1, nv * r + 1) && !lika(0, 1);
+    if (e) for (let q = 0; q < n * 3; q += 3) { const x = P[q], y = P[q + 1], z = P[q + 2]; P[q] = e[0] * x + e[4] * y + e[8] * z + e[12]; P[q + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; P[q + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]; }
     // mjuka normaler: varje hörn får medelvärdet av grannrutorna, men skarpa kanter (kjolfållar, spolar, tallrikar) förblir skarpa
-    const M = this.M, W = g.map((r) => r.map((q) => { if (!M) return q; const w = V1.set(q[0], q[1], q[2]).applyMatrix4(M); return [w.x, w.y, w.z]; })), N = [], lika = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 1e-4, mi = W[Math.floor(nv / 2)], sluten = lika(mi[0], mi[nu]), stangd = nv > 2 && lika(W[0][0], W[nv][0]) && lika(W[0][1], W[nv][1]) && !lika(W[0][0], W[0][1]);
-    for (let j = 0; j < nv; j++) { N.push([]); for (let i = 0; i < nu; i++) { const a = W[j][i], b = W[j + 1][i], c = W[j + 1][i + 1], d = W[j][i + 1]; N[j].push(kryss(c[0] - a[0], c[1] - a[1], c[2] - a[2], d[0] - b[0], d[1] - b[1], d[2] - b[2], 1)); } }
-    const mjuk = (cj, ci, dj, di) => { const e = N[cj][ci], le = Math.hypot(...e) || 1, s = [0, 0, 0]; for (const j0 of [cj, cj + dj]) for (const i0 of [ci, ci + di]) { let j = j0, i = i0; if (j < 0 || j >= nv) { if (!stangd) continue; j = (j + nv) % nv; } if (i < 0 || i >= nu) { if (!sluten) continue; i = (i + nu) % nu; } const q = N[j][i], l = Math.hypot(...q); if (l < 1e-9 || (e[0] * q[0] + e[1] * q[1] + e[2] * q[2]) / l / le < .5) continue; s[0] += q[0]; s[1] += q[1]; s[2] += q[2]; } const l = Math.hypot(...s) || 1; return [s[0] / l, s[1] / l, s[2] / l]; };
-    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = g[j][i], b = g[j + 1][i], c = g[j + 1][i + 1], d = g[j][i + 1], na = mjuk(j, i, -1, -1), nb = mjuk(j, i, 1, -1), nc = mjuk(j, i, 1, 1), nd = mjuk(j, i, -1, 1), norm = (l, t = 1) => { const k = this.n.length - 18; l.forEach((q, x) => { for (let y = 0; y < 3; y++) this.n[k + x * 3 + y] = q[y] * t; }); }; this.fyr(a, b, c, d); norm([na, nb, nc, na, nc, nd]); if (baksida) { const m = (h) => [...h.slice(0, 5), h[5] * baksida]; this.fyr(m(d), m(c), m(b), m(a)); norm([nd, nc, nb, nd, nb, na], -1); } }
+    const N = new Float64Array(nu * nv * 3), L = new Float64Array(nu * nv);
+    for (let j = 0, k = 0; j < nv; j++) for (let i = 0; i < nu; i++, k++) { const A = (j * r + i) * 3, B = A + r * 3, C = B + 3, D = A + 3, ax = P[C] - P[A], ay = P[C + 1] - P[A + 1], az = P[C + 2] - P[A + 2], bx = P[D] - P[B], by = P[D + 1] - P[B + 1], bz = P[D + 2] - P[B + 2], x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx; N[k * 3] = x; N[k * 3 + 1] = y; N[k * 3 + 2] = z; L[k] = Math.sqrt(x * x + y * y + z * z); }
+    const { p, n: ut, u, a: fa, b: fb, m } = this, [r1, g1, b1] = this.f1, [r2, g2, b2] = this.f2, H = new Float64Array(12);
+    for (let j = 0, k = 0; j < nv; j++) for (let i = 0; i < nu; i++, k++) {
+      const ex = N[k * 3], ey = N[k * 3 + 1], ez = N[k * 3 + 2], gr = L[k] * .5;
+      for (let h = 0; h < 4; h++) { const dj = h === 1 || h === 2 ? 1 : -1, di = h > 1 ? 1 : -1; let x = ex, y = ey, z = ez;
+        for (let w = 1; w < 4; w++) { let j2 = w & 1 ? j + dj : j, i2 = w & 2 ? i + di : i; if (j2 < 0 || j2 >= nv) { if (!stangd) continue; j2 = (j2 + nv) % nv; } if (i2 < 0 || i2 >= nu) { if (!sluten) continue; i2 = (i2 + nu) % nu; } const q = j2 * nu + i2, qx = N[q * 3], qy = N[q * 3 + 1], qz = N[q * 3 + 2]; if (ex * qx + ey * qy + ez * qz > gr * L[q]) { x += qx; y += qy; z += qz; } }
+        const l = Math.sqrt(x * x + y * y + z * z) || 1; H[h * 3] = x / l; H[h * 3 + 1] = y / l; H[h * 3 + 2] = z / l; }
+      for (let sida = 1; sida >= (baksida ? -1 : 1); sida -= 2) { const ord = sida > 0 ? FRAMOT : BAKOT; for (let o = 0; o < 6; o++) { const h = ord[o], jj = h === 1 || h === 2 ? j + 1 : j, ii = h > 1 ? i + 1 : i, q = jj * r + ii, t = TN[q] * (sida > 0 ? 1 : baksida); p.push(P[q * 3], P[q * 3 + 1], P[q * 3 + 2]); ut.push(H[h * 3] * sida, H[h * 3 + 1] * sida, H[h * 3 + 2] * sida); u.push(U[ii], VV[jj]); fa.push(r1 * t, g1 * t, b1 * t); fb.push(r2 * t, g2 * t, b2 * t); m.push(this.mo, this.gl); } }
+    }
     return this;
   }
   // ringar runt y-axeln: [[y, rx, rz, cx, cz] …] uppifrån och ner
@@ -39,7 +49,7 @@ export class Bygg {
   geo() { const g = new T.BufferGeometry(), F = (n, a, k) => g.setAttribute(n, new T.BufferAttribute(new Float32Array(a), k)); F('position', this.p, 3); F('normal', this.n, 3); F('uv', this.u, 2); F('fa', this.a, 3); F('fb', this.b, 3); F('mg', this.m, 2); return g; }
   mesh(skugga = true) { const m = new T.Mesh(this.geo(), material()); m.castShadow = skugga; m.receiveShadow = true; return m; }
 }
-const V1 = new T.Vector3(), kryss = (ax, ay, az, bx, by, bz, ra) => { const x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, l = ra ? 1 : Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+const FRAMOT = [0, 1, 2, 0, 2, 3], BAKOT = [3, 2, 1, 3, 1, 0], V1 = new T.Vector3(), kryss = (ax, ay, az, bx, by, bz) => { const x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, l = Math.sqrt(x * x + y * y + z * z) || 1; return [x / l, y / l, z / l]; };
 export const kontur = {
   hjarta: (s) => [[0, -.9], [.55, -.35], [.95, .15], [.9, .6], [.5, .85], [0, .5], [-.5, .85], [-.9, .6], [-.95, .15], [-.55, -.35]].map((q) => [q[0] * s, q[1] * s]),
   stjarna: (s, n = 5, inre = .45) => Array.from({ length: n * 2 }, (_, i) => { const t = Math.PI / 2 + i * Math.PI / n, r = i % 2 ? inre : 1; return [Math.cos(t) * r * s, Math.sin(t) * r * s]; }),
