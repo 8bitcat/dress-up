@@ -1,7 +1,7 @@
 // Spelarens framsteg: sparfil, nivåer, knappar, köp, gåvor, uppdrag, liga. Ingen skärm här, så att balansagenten kan köra samma kod.
-import { BEL, fakt, xpFor, MAXNIVA, prisVid, RUM, LAGEN, SCENER, POSER, MONSTER, FARGER, KOP, MOSS, GAVA, STREAK, UPPDRAG, KOLL_BEL, LIGA } from './balans.js';
-import { ALLA, AV, PER, PLATS, KOLLEKTIONER, KOPKOLL } from './plagg.js';
-import { dagNr } from './teman.js';
+import { BEL, fakt, xpFor, MAXNIVA, prisVid, RUM, LAGEN, SCENER, POSER, MONSTER, FARGER, KOP, MOSS, GAVA, STREAK, UPPDRAG, KOLL_BEL, LIGA, STAMPEL } from './balans.js';
+import { ALLA, AV, PER, PLATS, KOLLEKTIONER, KOPKOLL, SASPLAGG } from './plagg.js';
+import { dagNr, sasongNu } from './teman.js';
 const NYCKEL = 'dhr.spar';
 const ny = () => ({ v: 1, knappar: 0, niva: 1, xp: 0, ags: {}, poser: ['nigning', 'hand', 'snurr'], scener: ['koksbordet'], monster: ['slat'], farger: ['grund'], kladsel: {}, sparade: [], utseende: { hud: 2, ansikte: 0, kropp: 0 }, namn: null, visningar: 0, vinster: 0, pallar: 0, bast: 0, plaggPa: 0, pass: 0, start: null, senast: 0, dagar: 0, streak: 0, streakDag: 0, frys: 1, gava: { nr: 0, dag: 0 }, dagens: { dag: 0, poang: 0 }, upp: { dag: 0, lista: [], tagen: 0 }, liga: { vecka: 0, p: 0 }, koll: [], bokford: [], agt: [], guide: 0, sedda: {}, nya: [], ljud: 1, musik: 1, notis: null, erbj: {}, pose: 'nigning', senasteTeman: [], likes: 0, lanat: {} });
 export let S = ny();
@@ -44,8 +44,11 @@ export function visningKlar(rad, { tema, vrid = 'klassisk', antalPlagg = 0, nu =
   S.senasteTeman = [tema, ...S.senasteTeman].slice(0, 12); const dag = dagNr(nu), dagensNy = vrid === 'dagens' && S.dagens.dag !== dag; if (vrid === 'dagens') S.dagens = { dag, poang: Math.max(dagensNy ? 0 : S.dagens.poang, Math.round(rad.poang)) };
   synkLiga(nu); if (lageOppet('liga')) S.liga.p += Math.round(rad.snitt * 10) + [20, 12, 6][p] * (p < 3 ? 1 : 0) || 0;
   const klara = [...hand('visning', 1), ...hand('knappar', rad.knappar), ...hand('pall', pall ? 1 : 0), ...hand('tillbehor', antalPlagg >= 9 ? 1 : 0), ...hand('lage', vrid !== 'klassisk' ? 1 : 0)];
-  const upp = geXp(x); spara(); return { knappar: k, xp: x, upp, forsta, klara };
+  const stampel = forsta ? null : stampla(vrid, nu), upp = geXp(x); spara(); return { knappar: k, xp: x, upp, forsta, klara, stampel };
 }
+// --- säsongen: varje visning ger en stämpel, månadens eget tema två. Stämplarna ger åtta plagg.
+export function sasLage(nu = Date.now()) { const s = sasongNu(nu); if (!s) return null; const ar = new Date(nu).getFullYear(); if (S.sas?.id !== s.id || S.sas.ar !== ar) S.sas = { id: s.id, ar, n: 0 }; const l = SASPLAGG[s.id].map((id, i) => ({ id, mal: STAMPEL.plagg[i], har: S.ags[id] === 1 })); return { ...s, n: S.sas.n, plagg: l, nasta: l.find((x) => !x.har && x.mal > S.sas.n) || null }; }
+function stampla(vrid, nu) { const f = sasLage(nu); if (!f) return null; S.sas.n += STAMPEL[vrid === 'sasong' ? 'sasong' : 'ovrigt']; const ny = f.plagg.filter((x) => !x.har && x.mal <= S.sas.n).map((x) => x.id); for (const id of ny) S.ags[id] = 1; return { ...sasLage(nu), ny }; }
 // --- dagar: streak som förlåter (ett frysskydd), sju gåvokort, uppdrag, mössen
 export function startaPass(nu = Date.now()) {
   const dag = dagNr(nu); S.pass++; S.start ||= dag;
@@ -68,7 +71,7 @@ export function ligaLista(nu = Date.now(), vecka = S.liga.vecka, p = S.liga.p, s
 let ligaRes = null; export const hamtaLiga = () => { const r = ligaRes; ligaRes = null; return r; };
 function synkLiga(nu) { const v = veckoNr(nu); if (S.liga.vecka === v) return; if (S.liga.vecka && S.liga.p > 0) { const plats = ligaLista(nu, S.liga.vecka, S.liga.p, true).findIndex((x) => x.jag), n = Math.round((LIGA.bel[plats] || 20) * fakt(S.niva)); ge(n); ligaRes = { plats: plats + 1, knappar: n }; } S.liga = { vecka: v, p: 0 }; }
 // --- köp i App Store
-export function geKop(sku) { const k = KOP[sku]; if (!k) return; if (k.en && !S.agt.includes(sku)) S.agt.push(sku); if (k.knappar) ge(k.knappar); for (const koll of k.alla ? Object.keys(KOPKOLL) : k.kollektion ? [k.kollektion] : []) for (const id of KOPKOLL[koll]) S.ags[id] = 1; if (k.alla) for (const s of ['startpaket', 'fingerborg', 'opal', 'frost']) if (!S.agt.includes(s)) S.agt.push(s); spara(); }
+export function geKop(sku) { const k = KOP[sku]; if (!k) return; if (k.en && !S.agt.includes(sku)) S.agt.push(sku); if (k.knappar) ge(k.knappar); for (const koll of k.alla ? Object.keys(KOPKOLL) : k.kollektion ? [k.kollektion] : []) for (const id of KOPKOLL[koll]) S.ags[id] = 1; if (k.alla) for (const s of Object.keys(KOP).filter((x) => KOP[x].en && x !== 'allt')) if (!S.agt.includes(s)) S.agt.push(s); spara(); }
 export const agerKop = (sku) => S.agt.includes(sku);
 export const nastaMal = () => { const n = [...Array(MAXNIVA - S.niva)].map((_, i) => S.niva + 1 + i).find((x) => nyttVid(x).length); return n ? { niva: n, nytt: nyttVid(n), xp: S.xp, av: xpFor(S.niva) } : null; };
 export const antalPlagg = (o) => PLATS.filter((p) => o[p]).length;

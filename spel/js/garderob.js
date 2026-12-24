@@ -2,7 +2,7 @@
 import { t, tal } from './i18n.js';
 import { ik, foreBild, tygprov, standard } from './bilder.js';
 import * as F from './framsteg.js';
-import { ALLA, AV, PER, PLATS, RUMPLATS } from './plagg.js';
+import { ALLA, AV, PER, PLATS, RUMPLATS, KOPKOLL } from './plagg.js';
 import { FARGER, MONSTER } from './balans.js';
 import { PALETT } from './docka.js';
 import { TEMA } from './teman.js';
@@ -18,7 +18,7 @@ export class Garderob {
   stang(tyst) { if (!this.rum) return; this.angra(); this.rum = null; el('gard')?.remove(); if (!tyst) ljud('stang'); }
   // det man bara provar ligger ovanpå tills man köper eller väljer något annat
   angra() { if (this.prova) { this.prova = null; this.sp.kladPa(this.sp.klader()); } }
-  sortera(p) { const tema = this.sp.temaNu(), pas = (g) => { if (!tema) return 0; let m = 0; for (const k in TEMA[tema].stil) m = Math.max(m, g.stil[k] || 0); return m >= 2 ? m : 0; }, kopk = this.sp.V ? null : PER[p].find((g) => g.koll && !F.ager(g)), lan = F.lanadKoll(), v = (g) => { const l = F.lagePlagg(g), s = pas(g) > 0; return lan && g.koll === lan ? -1 : l === 'agd' ? (s ? 0 : 2) : l === 'ok' ? (s ? 1 : 3) : { dyr: 3, kop: 4, last: 5 }[l]; }; this.passar = pas; return PER[p].filter((g) => !g.koll || F.ager(g) || g === kopk).sort((a, b) => v(a) - v(b) || pas(b) - pas(a) || a.niva - b.niva); }
+  sortera(p) { const tema = this.sp.temaNu(), pas = (g) => { if (!tema) return 0; let m = 0; for (const k in TEMA[tema].stil) m = Math.max(m, g.stil[k] || 0); return m >= 2 ? m : 0; }, kopk = this.sp.V ? null : PER[p].find((g) => KOPKOLL[g.koll] && !F.ager(g)), lan = F.lanadKoll(), v = (g) => { const l = F.lagePlagg(g), s = pas(g) > 0; return lan && g.koll === lan ? -1 : l === 'agd' ? (s ? 0 : 2) : l === 'ok' ? (s ? 1 : 3) : { dyr: 3, kop: 4, last: 5 }[l]; }; this.passar = pas; return PER[p].filter((g) => !g.koll || F.ager(g) || g === kopk).sort((a, b) => v(a) - v(b) || pas(b) - pas(a) || a.niva - b.niva); }
   rita(ny) {
     if (!this.rum) return; const k = this.sp.klader(), farg = this.rum === 'fargkoket', flikar = farg ? PLATS.filter((p) => k[p] && p !== 'smink') : RUMPLATS[this.rum]; let q = el('gard'); const rullX = !ny && q?.querySelector('.hylla')?.scrollLeft, fy = !ny && q?.querySelector('.fk')?.scrollTop;
     const flik = (p) => { const vald = p === (farg ? this.valt : this.plats); return `<button class="flik ${vald ? 'vald' : ''}" data-a="flik:${p}">${pb(farg ? k[p] : foreBild(p))}${t('plats.' + p)}</button>`; };

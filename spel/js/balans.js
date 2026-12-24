@@ -19,11 +19,13 @@ export const FARGER = [   // [id, [hex …], nivå]
 export const KOP = {   // en = permanent
   startpaket: { sek: 12, usd: '$0.99', en: 1, knappar: 600, kollektion: 'manmal' }, fingerborg: { sek: 59, usd: '$4.99', en: 1, bonus: 0.3 },
   opal: { sek: 39, usd: '$2.99', en: 1, kollektion: 'opal' }, frost: { sek: 39, usd: '$2.99', en: 1, kollektion: 'frost' },
+  skog: { sek: 39, usd: '$2.99', en: 1, kollektion: 'skog' }, sol: { sek: 39, usd: '$2.99', en: 1, kollektion: 'sol' },
   knappburk: { sek: 29, usd: "$1.99", knappar: 1500 }, allt: { sek: 229, usd: '$19.99', en: 1, knappar: 5000, bonus: 0.3, alla: 1 } };
 export const ERBJ = { tidigastPass: 3 };
 export const MOSS = { iTimmen: 9, takTimmar: 8 };          // mössen i väggen syr knappar medan man är borta
 export const GAVA = [40, 55, 70, 90, 'plagg', 120, 250];   // sju kort, ett per speldag
 export const STREAK = { perDag: 0.05, tak: 0.3 };
 export const UPPDRAG = { antal: 3, knappar: 45, alla: 60 };
+export const STAMPEL = { sasong: 2, ovrigt: 1, plagg: [3, 7, 12, 18, 25, 33, 42, 52] };   // stämplar per visning och hur många som ger säsongens åtta plagg
 export const KOLL_BEL = 150;                                // knappar när en kollektion är komplett
 export const LIGA = { platser: 20, bel: [400, 250, 150, 80, 80, 40, 40, 40, 40, 40] };

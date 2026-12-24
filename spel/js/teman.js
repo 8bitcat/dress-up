@@ -49,6 +49,10 @@ cirkus|fest2 retro1|2 4 0|22
 mossbergen|blom1 mys1 vinter1|5 9 10|25
 stjarnbilder|rymd2 kung1|1 4 6|28`.trim().split('\n').map((r) => { const [id, s, f, n] = r.split('|'); return { id, stil: Object.fromEntries(s.split(' ').map((x) => [x.slice(0, -1), +x.slice(-1)])), farg: f.split(' ').map(Number), niva: +n }; });
 export const TEMA = Object.fromEntries(TEMAN.map((t) => [t.id, t]));
+// Säsongerna: månad (0 = januari) → eget tema, egen scen och åtta plagg (SASPLAGG). De ligger utanför TEMAN, så att dagens tema räknas som förut.
+export const SASONG = { 0: { id: 'nyar', tema: 'nyarsfest', scen: 'nyarstaket' }, 1: { id: 'hjartan', tema: 'hjartedag', scen: 'hjartehyllan' }, 2: { id: 'var', tema: 'varfest', scen: 'varhuset' } };
+TEMA.nyarsfest = { id: 'nyarsfest', stil: { fest: 3, kung: 1 }, farg: [4, 1, 10], niva: 1 }; TEMA.hjartedag = { id: 'hjartedag', stil: { sot: 3, kung: 1 }, farg: [2, 8, 0], niva: 1 }; TEMA.varfest = { id: 'varfest', stil: { blom: 3, mys: 1 }, farg: [5, 8, 4], niva: 1 };
+export const sasongNu = (t = Date.now()) => SASONG[globalThis.sasongProv ?? new Date(t).getMonth()] || null;
 const hash = (n) => { n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 12), 0x297a2d39); return (n ^ (n >>> 15)) >>> 0; };
 export const dagNr = (t = Date.now()) => { const d = new Date(t); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 export const dagensTema = (dag = dagNr()) => TEMAN[(dag * 17 + 5) % TEMAN.length];      // 17 och 48 saknar gemensam delare: alla teman kommer innan något upprepas
