@@ -48,17 +48,17 @@ export class Docka {
   ritaOm() {
     const K = KROPPAR[this.u.kropp] || KROPPAR[0], hud = rgb(HUD[this.u.hud] || HUD[2]), led = hud.map((x) => x * .72), B = {}, b = (n) => (B[n] ||= new Bygg()), o = {}; this.K = K;
     for (const [p, v] of Object.entries(this.kladsel)) { const g = ALLA[v[0]]; if (g) o[p] = { ...g, f1: PALETT[v[1]] || PALETT[0], f2: PALETT[v[2]] || PALETT[0], mo: v[3] || 'slat' }; } this.o = o;
-    const skinn = (n) => b(n).hem().penna(hud, hud, 'hud'), kula = (n, x, y, z, r) => b(n).penna(led, led, 'hud').klot(x, y, z, r, r, r, 10, 7);
+    const skinn = (n) => b(n).hem().penna(hud, hud, 'hud'), kula = (n, x, y, z, r) => b(n).penna(led, led, 'hud').klot(x, y, z, r, r, r, 8, 5);
     const hel = !this.bara || ['frisyr', 'smink', 'orhange', 'naglar', 'ring'].includes(this.bara); if (hel) {
     // kroppen med ett fast underplagg i gräddvitt
-    skinn('bal').ringar([[2.4, .08, .08], ...PROFIL.slice(1, 5).map(([y]) => [y, ...kroppen(y, K.b)])], 16); b('bal').penna('#f6eadf', '#f0b9c4', 'prick', 0, 3.2).ringar(PROFIL.slice(4).map(([y]) => [y, ...kroppen(y, K.b).map((r) => r * 1.004)]), 16);
+    skinn('bal').ringar([[2.4, .08, .08], ...PROFIL.slice(1, 5).map(([y]) => [y, ...kroppen(y, K.b)])], 12); b('bal').penna('#f6eadf', '#f0b9c4', 'prick', 0, 3.2).ringar(PROFIL.slice(4).map(([y]) => [y, ...kroppen(y, K.b).map((r) => r * 1.004)]), 12);
     for (const [s, t] of [['V', 1], ['H', -1]]) {
       kula('bal', t * .272, 2.12, 0, .072); kula('axel' + s, t * .3, 1.74, 0, .056); kula('arm' + s, t * .3, 1.365, 0, .044); kula('bal', t * .125, 1.36, 0, .115); kula('lar' + s, t * .125, .8, 0, .08); kula('smal' + s, t * .125, .15, 0, .055);
       skinn('axel' + s).ringar([[2.16, .03, .03], [2.12, .07, .07], [1.95, .066, .066], [1.78, .055, .055]].map((r) => [...r, t * .3]), 8); skinn('arm' + s).ringar([[1.7, .054, .054], [1.6, .056, .056], [1.4, .042, .042]].map((r) => [...r, t * .3]), 8);
-      b('lar' + s).hem().penna('#f6eadf', '#f0b9c4', 'prick', 0, 3.2).ringar([[1.34, .118 * K.b, .125 * K.b], [1.2, .114 * K.b, .12 * K.b]].map((r) => [...r, t * .125]), 12); skinn('lar' + s).ringar([[1.2, .112 * K.b, .117 * K.b], [1.05, .1 * K.b, .104 * K.b], [.86, .08, .082]].map((r) => [...r, t * .125]), 12); skinn('smal' + s).ringar([[.76, .076, .08], [.55, .083, .09], [.2, .05, .053]].map((r) => [...r, t * .125]), 12);
+      b('lar' + s).hem().penna('#f6eadf', '#f0b9c4', 'prick', 0, 3.2).ringar([[1.34, .118 * K.b, .125 * K.b], [1.2, .114 * K.b, .12 * K.b]].map((r) => [...r, t * .125]), 9); skinn('lar' + s).ringar([[1.2, .112 * K.b, .117 * K.b], [1.05, .1 * K.b, .104 * K.b], [.86, .08, .082]].map((r) => [...r, t * .125]), 9); skinn('smal' + s).ringar([[.76, .076, .08], [.55, .083, .09], [.2, .05, .053]].map((r) => [...r, t * .125]), 9);
       this.hand(b('hand' + s), t, hud, o); if (!o.sko) skinn('fot' + s).yta(9, 5, (u, v) => { const a = u * Math.PI * 2, f = v * Math.PI; return [t * .125 + Math.sin(a) * Math.sin(f) * .062, .055 + Math.cos(f) * .055 * (Math.cos(a) > 0 ? .8 : 1.25), .05 + Math.cos(a) * Math.sin(f) * .13]; });
     }
-    skinn('huvud').yta(22, 14, (u, v) => { const a = u * Math.PI * 2, f = v * Math.PI, k = f > 1.7 ? 1 - (f - 1.7) * .17 : 1; return [Math.sin(a) * Math.sin(f) * HR[0] * k, HOJD + Math.cos(f) * HR[1], Math.cos(a) * Math.sin(f) * HR[2] * k]; }); for (const t of [1, -1]) b('huvud').klot(t * .425, HOJD - .06, 0, .05, .08, .05, 6, 4);
+    skinn('huvud').yta(18, 11, (u, v) => { const a = u * Math.PI * 2, f = v * Math.PI, k = f > 1.7 ? 1 - (f - 1.7) * .17 : 1; return [Math.sin(a) * Math.sin(f) * HR[0] * k, HOJD + Math.cos(f) * HR[1], Math.cos(a) * Math.sin(f) * HR[2] * k]; }); for (const t of [1, -1]) b('huvud').klot(t * .425, HOJD - .06, 0, .05, .08, .05, 6, 4);
     }
     if (this.bara) for (const n in B) if (!(n === 'huvud' && ['frisyr', 'smink', 'orhange'].includes(this.bara)) && !(/^hand/.test(n) && ['naglar', 'ring'].includes(this.bara))) delete B[n];
     const d = { b, K, o }; kladPa(d); harPa(d); smyckePa(d);
