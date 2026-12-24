@@ -10,3 +10,4 @@ server/node_modules/
 app/www/
 server/dist/
 server/data/
+app/store/skarmbilder/
