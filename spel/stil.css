@@ -95,3 +95,6 @@ h1, h2, h3, .dy { font-family: Dyna, sans-serif; font-weight: 600; line-height: 
 @media (max-height: 700px) { .gard { min-height: 318px; } .titel h1 { font-size: 28px; } .sida { top: calc(var(--t) + 112px); gap: 9px; } .hk { min-height: 56px; } .ruta { gap: 8px; padding-top: 18px; } }
 @media (min-width: 600px) { .hem, .rost, .res, .rumrad, .gard, .ark { left: 50%; right: auto; width: 560px; margin-left: -280px; } }
 .falt::placeholder { letter-spacing: 0; font-size: 15px; }
+
+/* det första man ser medan rummet byggs */
+.start { position: absolute; inset: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 26px); gap: 26px 14px; place-content: center; justify-items: center; color: #fff3dc; font: 700 34px/1 var(--rubrik, inherit); text-align: center; white-space: nowrap; } .start b { grid-column: 1 / 4; } .start i { grid-row: 2; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 36% 36%, #8a5a2a 0 2px, #0000 2.6px), radial-gradient(circle at 64% 36%, #8a5a2a 0 2px, #0000 2.6px), radial-gradient(circle at 36% 64%, #8a5a2a 0 2px, #0000 2.6px), radial-gradient(circle at 64% 64%, #8a5a2a 0 2px, #0000 2.6px), #f2b63c; animation: studs .9s ease-in-out infinite; } .start i:nth-of-type(2) { animation-delay: .15s; } .start i:nth-of-type(3) { animation-delay: .3s; } @keyframes studs { 50% { transform: translateY(-14px); } }
