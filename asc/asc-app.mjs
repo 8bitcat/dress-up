@@ -1,6 +1,6 @@
-// Hole Game: Gobble Town i App Store Connect via App Store Connect API – kopierad från heroes-tycoon/asc/asc-app.mjs
+// Dollhouse Runway: Dress Up i App Store Connect via App Store Connect API – kopierad från heroes-tycoon/asc/asc-app.mjs
 // 2026-12-20 (som kom från mobilfabriken) och anpassad: bara iPhone (stående skärmbilder 6,9" + 6,5", ingen iPad),
-// kategori Games → Puzzle, Casual, åldersgräns 4+ (Apple ID 6851404605). Texterna läses ur app/appstore-en.md
+// kategori Games → Puzzle, Casual, åldersgräns 4+ (Apple ID 6851697766). Texterna läses ur app/appstore-en.md
 // (en-US, huvudspråk) och app/appstore.md (sv) plus 13 språkfiler app/appstore-<språk>.md (skrivna 2026-12-21).
 //   node asc/asc-app.mjs koll        finns appen? versioner, språk, bygge, pris, granskning, åldersgräns
 //   node asc/asc-app.mjs grund       allt utan texter och bilder: info + push på App ID + släpps efter godkännande + pris
@@ -26,7 +26,7 @@ const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const PIXELCITY = '6818844405';
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
-const BUNDLE = opt('bundle', 'io.eightbitcat.gobbletown');
+const BUNDLE = opt('bundle', 'io.eightbitcat.dollhouserunway');
 const cmd = args.find((a) => !a.startsWith('--') && a !== opt('bundle', '') && a !== opt('sprak', '') && a !== opt('version', '') && a !== opt('mapp', '')) || 'koll';
 
 const key = fs.readFileSync(KEYFILE, 'utf8');
@@ -69,7 +69,7 @@ function lasTexter(fil) {
 const SPELSPRAK = { sv: 'sv', 'en-US': 'en', 'de-DE': 'de', 'fr-FR': 'fr', 'es-ES': 'es', it: 'it', 'pt-BR': 'pt', 'nl-NL': 'nl', da: 'da', no: 'nb', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', ms: 'ms' };
 // texterna finns inte förrän spelsessionen skriver dem: utan app/appstore-en.md blir SPRAK tomt och bara grunden körs
 const SPRAK = {}, TXT = path.join(APP, '..', 'asc', 'texter');   // asc/texter/<spelspråk>.json, granskade av tools/butikskoll.mjs
-const NOTER = `Hole Game: Gobble Town is an offline puzzle game in 3D. Drag anywhere on the screen to steer the hole; swallow what the order at the top asks for before the clock runs out.
+const NOTER = `Dollhouse Runway: Dress Up is an offline puzzle game in 3D. Drag anywhere on the screen to steer the hole; swallow what the order at the top asks for before the clock runs out.
 
 A short guide starts on first launch (tap "Skip" to leave it). No account or login is needed.
 
@@ -78,11 +78,11 @@ PURCHASES: tap the coin counter or "Shop" on the home screen. The shop is shown 
 FRIENDS: the six-digit friend code only shares a player name from a built-in list, the number of cleared levels and today's time. There is no chat and no text written by players. "Delete my online data" is in the menu.
 
 There are no ads and no loot boxes.`;
-for (const [loc, k] of Object.entries(SPELSPRAK)) { const f = path.join(TXT, k + '.json'); if (!fs.existsSync(f)) continue; const J = JSON.parse(fs.readFileSync(f, 'utf8')); SPRAK[loc] = { namn: J.namn, undertitel: J.undertitel, promo: J.reklamtext, beskrivning: J.beskrivning, nyckelord: J.sokord, nytt: J.nytt, support: 'https://8bitcat.github.io/hole-game-gobble-town/spel/support.html', marknad: 'https://8bitcat.github.io/hole-game-gobble-town/', noter: loc === 'en-US' ? NOTER : null }; }
+for (const [loc, k] of Object.entries(SPELSPRAK)) { const f = path.join(TXT, k + '.json'); if (!fs.existsSync(f)) continue; const J = JSON.parse(fs.readFileSync(f, 'utf8')); SPRAK[loc] = { namn: J.namn, undertitel: J.undertitel, promo: J.reklamtext, beskrivning: J.beskrivning, nyckelord: J.sokord, nytt: J.nytt, support: 'https://8bitcat.github.io/dress-up/spel/support.html', marknad: 'https://8bitcat.github.io/dress-up/', noter: loc === 'en-US' ? NOTER : null }; }
 const harTexter = () => { if (!SPRAK['en-US']) throw new Error('app/appstore-en.md saknas – texterna är inte skrivna än'); };
 // spelets språk per App Store-språk (SPELSPRAK ovan): skärmbilderna i app/store/skarmbilder/<spelspråk>/
-// integritet och support ligger på GitHub Pages (repot 8bitcat/hole-game-gobble-town, spel/privacy.html och spel/support.html)
-const TEXT = { integritet: 'https://8bitcat.github.io/hole-game-gobble-town/spel/privacy.html', support: 'https://8bitcat.github.io/hole-game-gobble-town/spel/support.html', copyright: SPRAK['en-US']?.copyright || '2026 8bitcat', noter: SPRAK['en-US']?.noter };
+// integritet och support ligger på GitHub Pages (repot 8bitcat/dress-up, spel/privacy.html och spel/support.html)
+const TEXT = { integritet: 'https://8bitcat.github.io/dress-up/spel/privacy.html', support: 'https://8bitcat.github.io/dress-up/spel/support.html', copyright: SPRAK['en-US']?.copyright || '2026 8bitcat', noter: SPRAK['en-US']?.noter };
 const granser = [['namn', 30], ['undertitel', 30], ['promo', 170], ['beskrivning', 4000], ['nyckelord', 100], ['noter', 4000], ['nytt', 4000]];
 for (const [loc, T] of Object.entries(SPRAK)) for (const [k, max] of granser) if (T[k] && T[k].length > max) throw new Error(`${loc} ${k} är ${T[k].length} tecken (högst ${max})`);
 // exakt språk – pt-BR och pt-PT är olika lokaliseringar (förr matchades på språket före bindestrecket)
@@ -167,7 +167,7 @@ async function info() {
   // En ny app har null i alla fält, så typen avgörs av listorna (samma svar som Pixelcity har, 2026-11-25).
   // Ja/nej-frågorna → false, gradfrågorna → NONE. Okända fält med värde följer typen på värdet.
   const JANEJ = ['messagingAndChat', 'gambling', 'parentalControls', 'advertising', 'healthOrWellnessTopics', 'unrestrictedWebAccess', 'lootBox', 'socialMedia', 'ageAssurance', 'userGeneratedContent', 'socialMediaAgeRestricted', 'sharedLocation', 'datingAndRelationships'];
-  // Gobble Town: styra ett hål som sväljer saker, inreda en grotta – inget våld, ingen skräck, inga slumplådor, ingen chatt
+  // Dollhouse Runway: styra ett hål som sväljer saker, inreda en grotta – inget våld, ingen skräck, inga slumplådor, ingen chatt
   // (kompiskoden är sex siffror utan text), inget konto, ingen reklam → allt NONE/false = 4+. Köp i appen anges separat.
   const MILD = {};
   const GRAD = ['sexualContentGraphicAndNudity', 'horrorOrFearThemes', 'violenceRealisticProlongedGraphicOrSadistic', 'matureOrSuggestiveThemes', 'violenceCartoonOrFantasy', 'medicalOrTreatmentInformation', 'alcoholTobaccoOrDrugUseOrReferences', 'gamblingSimulated', 'violenceRealistic', 'profanityOrCrudeHumor', 'contests', 'gunsOrOtherWeapons', 'sexualContentOrNudity'];

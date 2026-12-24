@@ -1,4 +1,4 @@
-// Hole Game: Gobble Town köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager).
+// Dollhouse Runway: Dress Up köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager).
 // PRODUKTER = spelets butik (spel/js/plattform.js PRODUKTER, samma nycklar och priser; inga slumplådor). Kör `allt`. Nyckelfilen läses bara här för att signera anropen –
 // den skrivs aldrig ut. Verktyget skickar aldrig in något (köpen följer med 1.0 i samma reviewSubmission: node asc/asc-app.mjs skicka).
 //   node asc/asc-iap.mjs lista            vad som finns: produkter, språk, pris, länder, bild
@@ -12,7 +12,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR, '..', 'app', 'store');
-const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6851404605';   // Hole Game: Gobble Town
+const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6851697766';   // Dollhouse Runway: Dress Up
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 1242×2208 (spelsessionen tar den)
 const REVIEW = 'Tap "Shop" or the coin counter on the home screen (during the first-run guide tap "Skip" first). The shop is shown from the second launch, or as soon as five levels are cleared: launch the game, close it and launch it again to see it at once. All purchases are listed there and delivered at once. Helper box is consumable (10 magnets, 10 bigger holes, 10 clocks). The others are one-time purchases and come back with "Restore purchases" at the bottom of the shop. No loot boxes.';
@@ -39,7 +39,7 @@ async function alla(p) { const out = []; let next = p; while (next) { const j = 
 const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; throw e; });
 
 // ---------- köpen (1.0, betalplanen i PLAN.md). Namn ≤ 30, beskrivning ≤ 45 tecken. usd = pris i USA (basland). ----------
-const PFX = 'io.eightbitcat.gobbletown.';
+const PFX = 'io.eightbitcat.dollhouserunway.';
 // { sku: PFX + '<nyckel>', typ: 'CONSUMABLE' | 'NON_CONSUMABLE', usd: 0.99, loc: { 'en-US': [namn ≤ 30, beskrivning ≤ 45], sv: [...] } }
 const LOK = { sv: 'sv', 'en-US': 'en', 'de-DE': 'de', 'fr-FR': 'fr', 'es-ES': 'es', it: 'it', 'pt-BR': 'pt', 'nl-NL': 'nl', da: 'da', no: 'nb', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', ms: 'ms' };
 const TX = Object.fromEntries(Object.entries(LOK).map(([l, k]) => [l, JSON.parse(fs.readFileSync(path.join(HAR, 'texter', k + '.json'), 'utf8')).kop]));

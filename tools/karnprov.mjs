@@ -1,0 +1,6 @@
+import { ALLA, PLATS, KOLLEKTIONER, PER } from '../spel/js/plagg.js'; import { TEMAN } from '../spel/js/teman.js'; import { husdockaKlar, poang, slumpFro, Visning } from '../spel/js/visning.js';
+console.log('plagg', ALLA.length, 'unika id', new Set(ALLA.map((g) => g.id)).size, 'platser', PLATS.length, 'teman', TEMAN.length);
+console.log(Object.entries(KOLLEKTIONER).map(([k, l]) => k + ':' + l.length).join(' '));
+let k = 1n; for (const p of PLATS) k *= BigInt(PER[p].length + 1); console.log('kombinationer utan färg', k.toString().length, 'siffror');
+const s = slumpFro(4); for (const sm of [.1, .3, .6, .9]) { const l = []; for (const t of TEMAN) for (let i = 0; i < 8; i++) l.push(poang(husdockaKlar(t.id, sm, s, 40), t.id).summa); l.sort((a, b) => a - b); console.log('smak', sm, 'p10/50/90', [.1, .5, .9].map((q) => l[Math.floor(l.length * q)].toFixed(0)).join(' ')); }
+let nu = 0; const V = new Visning({ tema: 'regnpicknick', deltagare: [{ id: 'jag', namn: 'Jag' }], nu, fro: 3 }); let f = V.fas; while (V.fas !== 'slut') { nu += 250; if (V.steg(nu)) { console.log((nu / 1000).toFixed(0) + 's', V.fas, V.tur); if (V.fas === 'kla') V.kladd('jag', husdockaKlar(V.tema, .8, s, 5)); } } console.table(V.res);

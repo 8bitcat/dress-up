@@ -1,4 +1,4 @@
-// Bygger app/www/ – Hole Game: Gobble Town som det ligger i iPhone-appen (Capacitor). Spelet (spel/) har inga
+// Bygger app/www/ – Dollhouse Runway: Dress Up som det ligger i iPhone-appen (Capacitor). Spelet (spel/) har inga
 // byggsteg, så det här kopierar bara filerna och kontrollerar att index.html inte hämtar något utifrån (allt ska ligga
 // lokalt, så att appen startar utan nät). Grafiken ritas i koden (spel/js), ikonen och startbilden ligger i
 // spel/assets/ui/ och ljudet görs i kod (spel/js/ljud.js). (Kopierad från heroes-tycoon/app/build.mjs 2026-12-20.)

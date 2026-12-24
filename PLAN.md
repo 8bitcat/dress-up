@@ -14,7 +14,7 @@ Spelaren är en **leddocka i ett dockhus**. När klockan i hallen slår midnatt 
 
 **Rummen:** Klädkammaren (toppar, klänningar, jackor), Källaren (kjolar, byxor, strumpor, skor), Salongen (frisyr, hårfärg, smink), Smyckeskrinet (halsband, örhängen, ringar, armband, naglar), Vinden (hattar, glasögon, väskor, vingar), Färgköket (färger och mönster på allt).
 
-**Kombinationer:** 19 platser på dockan, varje plagg har två färger och ett mönster.
+**Kombinationer:** 18 platser på dockan, varje plagg har två färger och ett mönster.
 
 ## Med vänner
 - Visningarna går i realtid med upp till sex dockor. Man ser varandra springa runt i samma hus.

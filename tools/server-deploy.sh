@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Driftsätter Hole Game: Gobble Town server (server/) på Cloudflare: Worker + Durable Object (Hub, larm varje timme)
-# + egen domän gobbletown.8bitcat.io. Kör i Git Bash. (Kopierat från heroes-tycoon 2026-12-20.)
+# Driftsätter Dollhouse Runway: Dress Up server (server/) på Cloudflare: Worker + Durable Object (Hub, larm varje timme)
+# + egen domän dollhouserunway.8bitcat.io. Kör i Git Bash. (Kopierat från heroes-tycoon 2026-12-20.)
 #   bash tools/server-deploy.sh            # ny kod
 #   bash tools/server-deploy.sh --secrets  # första gången: APNS_KEY (Apples .p8) och TEST_NYCKEL (för server/test.mjs)
 # Nycklarna läses bara här och skrivs aldrig ut.
@@ -12,8 +12,8 @@ export CLOUDFLARE_ACCOUNT_ID="$(npx wrangler whoami 2>/dev/null | grep -oE '[0-9
 npx wrangler deploy 2>&1 | grep -vE "^\s*$" | tail -8
 if [ "${1:-}" = "--secrets" ]; then
   tr -d '\r' < /c/Users/palss/Downloads/AuthKey_LSUKCX663J.p8 | npx wrangler secret put APNS_KEY > /dev/null && echo "APNS_KEY satt"
-  TESTFIL=/c/Users/palss/.secrets/gobbletown-test.txt
+  TESTFIL=/c/Users/palss/.secrets/dollhouserunway-test.txt
   [ -s "$TESTFIL" ] || node -e "process.stdout.write(require('crypto').randomBytes(24).toString('hex'))" > "$TESTFIL"
   tr -d '\r\n ' < "$TESTFIL" | npx wrangler secret put TEST_NYCKEL > /dev/null && echo "TEST_NYCKEL satt"
 fi
-echo "---"; curl -s https://gobbletown.8bitcat.io/ || true; echo
+echo "---"; curl -s https://dollhouserunway.8bitcat.io/ || true; echo

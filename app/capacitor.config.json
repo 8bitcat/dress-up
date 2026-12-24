@@ -1,14 +1,14 @@
 {
-  "appId": "io.eightbitcat.gobbletown",
-  "appName": "Gobble Town",
+  "appId": "io.eightbitcat.dollhouserunway",
+  "appName": "Dollhouse Runway",
   "webDir": "www",
-  "backgroundColor": "#8fd3f4",
+  "backgroundColor": "#2b2140",
   "ios": {
     "contentInset": "never",
     "scrollEnabled": false,
     "allowsLinkPreview": false,
     "preferredContentMode": "mobile",
-    "backgroundColor": "#8fd3f4"
+    "backgroundColor": "#2b2140"
   },
   "plugins": {
     "CapacitorUpdater": {

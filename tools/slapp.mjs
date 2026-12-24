@@ -1,6 +1,6 @@
 // Släpp en ny spelversion till iPhone-appen som självuppdatering (inget nytt App Store-bygge):
 //   node tools/slapp.mjs 1.0.1 "Vad som är nytt"
-// 1. VERSION i spel/js/config.js.  2. app/paket.mjs bygger app/www och packar app-paket/gobble-<version>.zip.
+// 1. VERSION i spel/js/config.js.  2. app/paket.mjs bygger app/www och packar app-paket/dollhouse-<version>.zip.
 // 3. version.json i repots rot: {version, title, zip, sha256} – appen (spel/js/appupdate.js) läser WEB + version.json,
 //    hämtar paketet och byter vid nästa start.  4. commit, tagg v<version>, push (tools/push.sh) → GitHub Pages (~1 min).
 // Släpp ALDRIG medan en version ligger hos App Review (App Store-läget 21 dec), bara när den är READY_FOR_SALE.
