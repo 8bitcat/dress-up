@@ -3,7 +3,7 @@ import { BEL, fakt, xpFor, MAXNIVA, prisVid, RUM, LAGEN, SCENER, POSER, MONSTER,
 import { ALLA, AV, PER, PLATS, KOLLEKTIONER, KOPKOLL } from './plagg.js';
 import { dagNr } from './teman.js';
 const NYCKEL = 'dhr.spar';
-const ny = () => ({ v: 1, knappar: 0, niva: 1, xp: 0, ags: {}, poser: ['nigning', 'hand', 'snurr'], scener: ['koksbordet'], monster: ['slat'], farger: ['grund'], kladsel: {}, sparade: [], utseende: { hud: 2, ansikte: 0, kropp: 0 }, namn: null, visningar: 0, vinster: 0, pallar: 0, bast: 0, plaggPa: 0, pass: 0, start: null, senast: 0, dagar: 0, streak: 0, streakDag: 0, frys: 1, gava: { nr: 0, dag: 0 }, dagens: { dag: 0, poang: 0 }, upp: { dag: 0, lista: [], tagen: 0 }, liga: { vecka: 0, p: 0 }, koll: [], bokford: [], agt: [], guide: 0, sedda: {}, nya: [], ljud: 1, musik: 1, notis: null, erbj: {}, pose: 'nigning', senasteTeman: [], likes: 0 });
+const ny = () => ({ v: 1, knappar: 0, niva: 1, xp: 0, ags: {}, poser: ['nigning', 'hand', 'snurr'], scener: ['koksbordet'], monster: ['slat'], farger: ['grund'], kladsel: {}, sparade: [], utseende: { hud: 2, ansikte: 0, kropp: 0 }, namn: null, visningar: 0, vinster: 0, pallar: 0, bast: 0, plaggPa: 0, pass: 0, start: null, senast: 0, dagar: 0, streak: 0, streakDag: 0, frys: 1, gava: { nr: 0, dag: 0 }, dagens: { dag: 0, poang: 0 }, upp: { dag: 0, lista: [], tagen: 0 }, liga: { vecka: 0, p: 0 }, koll: [], bokford: [], agt: [], guide: 0, sedda: {}, nya: [], ljud: 1, musik: 1, notis: null, erbj: {}, pose: 'nigning', senasteTeman: [], likes: 0, lanat: {} });
 export let S = ny();
 let lag = null, tyst = false;
 export const nollstall = () => { S = ny(); kladGrund(); };
@@ -12,7 +12,9 @@ export function ladda() { try { lag = globalThis.localStorage; const r = lag.get
 export function spara() { if (tyst) return; try { (lag || globalThis.localStorage).setItem(NYCKEL, JSON.stringify(S)); } catch { /* fullt eller privat läge */ } }
 export const seddFor = (k) => !!S.sedda[k]; export const markera = (k) => { S.sedda[k] = 1; spara(); };
 // --- vad man äger och vad som är öppet
-export const ager = (g) => (g.koll ? S.ags[g.id] === 1 : g.fri || S.ags[g.id] === 1);
+let lanad = null; export const lana = (k) => { lanad = k; }, lanadKoll = () => lanad;   // en köpkollektion som lånas i en enda visning
+export const ager = (g) => (g.koll ? S.ags[g.id] === 1 || g.koll === lanad : g.fri || S.ags[g.id] === 1);
+export const agerKoll = (k) => KOPKOLL[k].every((id) => S.ags[id] === 1), KOLLSKU = { manmal: 'startpaket' }, skuFor = (k) => KOLLSKU[k] || k;
 export const oppen = (g) => g.koll || g.niva <= S.niva;
 export const lagePlagg = (g) => (ager(g) ? 'agd' : g.koll ? 'kop' : g.niva > S.niva ? 'last' : S.knappar >= g.pris ? 'ok' : 'dyr');
 export const rumOppet = (r) => S.niva >= RUM[r], lageOppet = (l) => S.niva >= LAGEN[l];

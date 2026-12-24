@@ -98,3 +98,16 @@ h1, h2, h3, .dy { font-family: Dyna, sans-serif; font-weight: 600; line-height: 
 
 /* det första man ser medan rummet byggs */
 .start { position: absolute; inset: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 26px); gap: 26px 14px; place-content: center; justify-items: center; color: #fff3dc; font: 600 34px/1 Dyna, sans-serif; text-align: center; white-space: nowrap; } .start b { grid-column: 1 / 4; } .start i { grid-row: 2; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 36% 36%, #8a5a2a 0 2px, #0000 2.6px), radial-gradient(circle at 64% 36%, #8a5a2a 0 2px, #0000 2.6px), radial-gradient(circle at 36% 64%, #8a5a2a 0 2px, #0000 2.6px), radial-gradient(circle at 64% 64%, #8a5a2a 0 2px, #0000 2.6px), #f2b63c; animation: studs .9s ease-in-out infinite; } .start i:nth-of-type(2) { animation-delay: .15s; } .start i:nth-of-type(3) { animation-delay: .3s; } @keyframes studs { 50% { transform: translateY(-14px); } }
+
+/* passar temat, dagens tema, poserna i en rad, kollektionen på dockan */
+.pk .pst { position: absolute; left: -3px; top: -5px; width: 24px; height: 24px; } .tema .ik.s { width: 17px; height: 17px; margin-top: -3px; }
+.pk.last .pb { filter: grayscale(.45) opacity(.5); }
+.farger button.ty.guld { box-shadow: 0 0 0 3px var(--guld); } .farger button.ty.guld.vald { box-shadow: 0 0 0 4px var(--hallon); }
+.dagens small { display: block; font-size: 12px; } .dagens b { font: 600 18px/1.05 Dyna; } .dagens .kn { min-height: 46px; padding: 6px 16px 8px; flex: none; } .plus { font: 600 15px Dyna; background: #ffe3a0; border-radius: 10px; padding: 5px 8px; flex: none; }
+.poser.drag { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; touch-action: pan-x; scrollbar-width: none; margin: 0 -8px; padding: 2px 12px 7px; -webkit-mask: linear-gradient(90deg, #0000, #000 14px calc(100% - 30px), #0000); mask: linear-gradient(90deg, #0000, #000 14px calc(100% - 30px), #0000); } .poser.drag::-webkit-scrollbar { display: none; } .poser.drag .kn { flex: none; max-width: none; min-width: 92px; min-height: 58px; font-size: 16px; padding: 4px 14px; }
+.kn.snabb, #b-snabb { position: absolute; right: 14px; bottom: calc(var(--b) + 158px); }
+.vara .pbs .fler { font: 600 14px Dyna; align-self: center; padding-left: 4px; } .vara[data-a]:active { transform: translateY(2px); }
+.koll2 { display: flex; flex-direction: column; gap: 10px; } .koll2 h2 { margin: 0; } .koll2 .kn small { margin-top: 2px; } .allt8 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 8px; justify-items: center; } .allt8 .pb { width: 66px; height: 66px; background: #f8ead3; border-radius: 13px; box-shadow: 0 3px 0 #d9bd92; }
+.tip .pb { width: 40px; height: 40px; vertical-align: middle; margin: -4px 0 -4px 3px; background: #ffedc4; border-radius: 10px; }
+#namn .skynke { background: #2b2140d9; padding: 7px 12px 8px; border-radius: 14px; text-align: center; font-size: 12px; border: 2px dashed #ffffff40; } #namn .skynke b { display: block; font-size: 15px; } #namn .skynke span { display: block; opacity: .9; } #namn .skynke .ik { margin: 0 0 2px; }
+.ruta .allt8 .pb { width: 62px; height: 62px; }

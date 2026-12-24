@@ -9,7 +9,7 @@ const rot = document.getElementById('guide');
 export const STEG = [
   { id: 'rum', pa: '#rum-kladkammaren', klart: (s) => s.gard.rum === 'kladkammaren' },
   { id: 'plagg', pa: '#gard .hylla .pk:not(.last):not(.pa)', klart: (s) => s.guidePlagg },
-  { id: 'fler', pa: '.rumrad', mjuk: true, utanhand: true, klart: (s) => s.antalPa() >= 5 || s.jagKlar || s.V?.fas === 'catwalk' },
+  { id: 'fler', pa: '.rumrad', mjuk: true, utanhand: true, klart: (s) => s.arKladd(true) || s.jagKlar || s.V?.fas === 'catwalk' },
   { id: 'klar', pa: '#b-klar', mjuk: true, klart: (s) => s.V && s.V.fas !== 'kla' && s.V.fas !== 'tema' || s.jagKlar },
   { id: 'rosta', pa: '#fem', klart: (s) => s.harRostat },
   { id: 'pose', pa: '#poser', klart: (s) => s.harPoserat },

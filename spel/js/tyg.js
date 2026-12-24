@@ -1,6 +1,6 @@
 // Tygerna: 256×256 punkter per mönster i en bildstapel, mjukt ritade. Rött = hur mycket färg 2, grönt = ljushet (128 = som den är), blått = glimt, alfa = höjd (trådar, maskor och veck).
 import * as T from '../vendor/three.module.js';
-const NAMN = ['slat', 'rand', 'prick', 'rut', 'blom', 'hjarta', 'stjarna', 'stick', 'zigzag', 'fjall', 'leopard', 'mane', 'spets', 'paljett', 'frukt', 'tra', 'tegel', 'tapet', 'matta', 'hud', 'har', 'marmor', 'kakel', 'bok', 'gras'];
+const NAMN = ['slat', 'rand', 'prick', 'rut', 'blom', 'hjarta', 'stjarna', 'stick', 'zigzag', 'fjall', 'leopard', 'mane', 'spets', 'paljett', 'frukt', 'tra', 'tegel', 'tapet', 'matta', 'hud', 'har', 'marmor', 'kakel', 'bok', 'gras', 'guld'];
 export const MONSTERNR = Object.fromEntries(NAMN.map((n, i) => [n, i])), ANTAL = NAMN.length;
 const N = 256, PI = Math.PI, r0 = (x, y) => { const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5; return h - Math.floor(h); };
 // brus som går ihop i kanterna
@@ -16,6 +16,8 @@ const hjarta = (x, r, v = 255) => { x.fillStyle = G(v); x.beginPath(); x.moveTo(
 const mane = (x, r, v = 255) => { x.fillStyle = G(v); x.beginPath(); x.arc(0, 0, r, .6, 2 * PI - .6); x.quadraticCurveTo(-r * .25, 0, Math.cos(.6) * r, Math.sin(.6) * r); x.fill(); };
 const blad = (x, r, a, v) => { x.save(); x.rotate(a); x.fillStyle = G(v); x.beginPath(); x.ellipse(r * .62, 0, r * .55, r * .34, 0, 0, 7); x.fill(); x.restore(); };
 const FORM = {
+  // guldbrokad: slingor med blad och en knappros, bara med Gyllene fingerborgen
+  guld: (x) => { for (const [a, b, s] of [[64, 64, 1], [192, 192, -1]]) { runt(x, a, b, 70, () => { x.strokeStyle = G(255); x.lineWidth = 7; x.lineCap = 'round'; for (let k = 0; k < 4; k++) { x.save(); x.rotate(k * PI / 2); x.scale(s, 1); x.beginPath(); x.moveTo(0, -20); x.bezierCurveTo(6, -44, 34, -50, 40, -32); x.bezierCurveTo(43, -20, 28, -16, 27, -27); x.stroke(); x.restore(); blad(x, 26, k * PI / 2 + PI / 4, 255); } cirkel(x, 14); cirkel(x, 7, 90); }); } for (const [a, b] of [[192, 64], [64, 192]]) runt(x, a, b, 40, () => { stj(x, 22, 4, .4); for (let k = 0; k < 4; k++) { const q = k * PI / 2 + PI / 4; x.save(); x.translate(Math.cos(q) * 28, Math.sin(q) * 28); cirkel(x, 5); x.restore(); } }); },
   rand: (x) => { x.fillStyle = G(255); x.fillRect(0, 64, N, 64); x.fillRect(0, 192, N, 64); },
   prick: (x) => { for (const [a, b] of [[64, 64], [192, 64], [0, 192], [128, 192]]) runt(x, a, b, 32, () => cirkel(x, 31)); },
   rut: (x) => { x.globalCompositeOperation = 'lighter'; x.fillStyle = G(125); for (const k of [0, 128]) { x.fillRect(k, 0, 58, N); x.fillRect(0, k, N, 58); } x.fillStyle = G(70); for (const k of [92, 220]) { x.fillRect(k, 0, 6, N); x.fillRect(0, k, N, 6); } x.globalCompositeOperation = 'source-over'; },
@@ -49,7 +51,7 @@ const klara = {};
 export function ritaMonster(namn) {   // → Uint8 rgba 256×256
   if (klara[namn]) return klara[namn]; const ut = new Uint8Array(N * N * 4), F = FORM[namn], Y = YTA[namn]; let d = null;
   if (F) { const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#000'; x.fillRect(0, 0, N, N); F(x); d = x.getImageData(0, 0, N, N).data; }
-  for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i += 4) { if (Y) { const q = Y(x, y); ut[i] = q[3]; ut[i + 1] = q[0]; ut[i + 2] = q[1]; ut[i + 3] = Math.max(0, Math.min(255, q[2] * 255)); } else { const v = namn === 'matta' ? .5 + (r0(x >> 1, y >> 1) - .5) * .7 : vav(x, y), k = d ? d[i] : 0; ut[i] = k; ut[i + 1] = 128 + (v - .5) * 20 + (k > 128 ? 2 : 0); ut[i + 2] = (namn === 'stjarna' || namn === 'mane') && k > 200 ? 90 : 0; ut[i + 3] = v * 200 + k * .2; } }
+  for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i += 4) { if (Y) { const q = Y(x, y); ut[i] = q[3]; ut[i + 1] = q[0]; ut[i + 2] = q[1]; ut[i + 3] = Math.max(0, Math.min(255, q[2] * 255)); } else { const v = namn === 'matta' ? .5 + (r0(x >> 1, y >> 1) - .5) * .7 : vav(x, y), k = d ? d[i] : 0; ut[i] = k; ut[i + 1] = 128 + (v - .5) * 20 + (k > 128 ? 2 : 0); ut[i + 2] = namn === 'guld' ? k * .85 : (namn === 'stjarna' || namn === 'mane') && k > 200 ? 90 : 0; ut[i + 3] = v * 200 + k * .2; } }
   return (klara[namn] = ut);
 }
 let tex = null; void mitt;
