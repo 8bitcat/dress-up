@@ -1,0 +1,3 @@
+// Bilder av dockor och plagg: node tools/prov.cjs namn "query" [namn "query" …]   → tools/ut/<namn>.png. Alla sidor körs samtidigt.
+const { starta, UT } = require('./pw.cjs'); (async () => { const a = process.argv.slice(2), S = await starta({ w: +(process.env.W || 1100), h: +(process.env.H || 760), dpr: 1 }); const par = []; for (let i = 0; i < a.length; i += 2) par.push([a[i], a[i + 1]]);
+  await Promise.all(par.map(async ([n, q]) => { const p = await S.ny(); await p.goto(S.bas + 'prov.html?' + q); await p.waitForFunction(() => window.klar, null, { timeout: 25000 }).catch(() => {}); await p.screenshot({ path: `${UT}/${n}.png` }); console.log(n, JSON.stringify(await p.evaluate(() => window.klar || null)), p.fel.slice(0, 3).join(' | ')); })); await S.slut(); })();

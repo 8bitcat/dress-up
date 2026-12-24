@@ -10,3 +10,4 @@ Rekommenderade val utan att fråga (uppdraget 2026-12-24, start-1798115513996).
 - Ljudet görs i kod. AI-ljud får inte skickas in utan att Carl har lyssnat (OMRITNING.md).
 - Knappar säljs i en burk men är spelets vanliga mynt. Ingen särskild köpvaluta.
 - Namn på spelare väljs ur ordlistor, ingen fri text. Skäl: spelet drar till sig barn.
+- Grafikstil: tre prov i spelets motor (`tools/bevis/stil-a|b|c.png`). A slät low poly: tygerna försvinner. B hela bilden pixlad: ansikten, naglar och ringar går inte att läsa på en telefon. **C low poly med pixlade tyger valdes**: snitt och mönster syns, och det finns inget likadant i genren. Allt ritas i kod av Opus 5.6.

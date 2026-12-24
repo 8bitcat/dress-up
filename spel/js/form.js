@@ -12,7 +12,7 @@ export class Bygg {
   flytta(x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) { this.M = new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), Array.isArray(s) ? new T.Vector3(...s) : new T.Vector3(s, s, s)); return this; }
   hem() { this.M = null; return this; }
   horn(x, y, z, u, v, nt = 1) { if (this.M) { const w = V1.set(x, y, z).applyMatrix4(this.M); x = w.x; y = w.y; z = w.z; } this.p.push(x, y, z); this.u.push(u, v); const n = nt; this.a.push(this.f1[0] * n, this.f1[1] * n, this.f1[2] * n); this.b.push(this.f2[0] * n, this.f2[1] * n, this.f2[2] * n); this.m.push(this.mo, this.gl); }
-  tri(a, b, c, n) { for (const h of [a, b, c]) this.horn(h[0], h[1], h[2], (h[3] ?? h[0]) * this.tat, (h[4] ?? h[1]) * this.tat, h[5] ?? n); }
+  tri(a, b, c, n) { for (const h of [a, b, c]) this.horn(h[0], h[1], h[2], (h[3] ?? h[0]) * this.tat, (h[4] ?? h[1]) * this.tat, h[5] ?? n); return this; }
   fyr(a, b, c, d, n) { this.tri(a, b, c, n); this.tri(a, c, d, n); }
   // en böjd yta: f(u, v) → [x, y, z] med u och v 0–1. UV följer den verkliga längden så att mönstret inte sträcks. ton(u, v) mörknar i veck.
   yta(nu, nv, f, { ton = null, runt = null, baksida = 0 } = {}) {
@@ -51,7 +51,7 @@ export function material() {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 fa; attribute vec3 fb; attribute vec2 mg; varying vec3 vFa; varying vec3 vFb; varying vec2 vMg; varying vec2 vTyg; varying vec3 vBlick; varying vec3 vNo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFa=fa; vFb=fb; vMg=mg; vTyg=uv; vNo=normalize(normalMatrix*normal); vBlick=-(modelViewMatrix*vec4(position,1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D atlas; uniform float medMonster; varying vec3 vFa; varying vec3 vFb; varying vec2 vMg; varying vec2 vTyg; varying vec3 vBlick; varying vec3 vNo;')
       .replace('#include <color_fragment>', `float nr=floor(vMg.x+.5); vec2 r=(floor(fract(vTyg)*32.)+.5)/32.; vec4 t=texture2D(atlas,(vec2(mod(nr,${RUTOR}.),floor(nr/${RUTOR}.))+r)/${RUTOR}.); vec3 kl=mix(vFa,vFb,t.r*medMonster); kl*=mix(1.,t.g*2.,medMonster); diffuseColor.rgb*=kl;`)
-      .replace('#include <opaque_fragment>', `float kant=pow(1.-abs(dot(normalize(vNo),normalize(vBlick))),3.); outgoingLight+=diffuseColor.rgb*kant*.35*vec3(1.,.86,.72); outgoingLight=mix(outgoingLight,diffuseColor.rgb*1.25,min(1.,vMg.y)); if(vMg.y>0.02&&vMg.y<.9){ float sp=pow(max(0.,dot(normalize(vNo),normalize(normalize(vBlick)+vec3(-.35,.7,.45)))),18.); outgoingLight+=vec3(1.,.95,.88)*sp*vMg.y*2.4*(t.b>.5?1.6:.7);}\n#include <opaque_fragment>`);
+      .replace('#include <opaque_fragment>', `float kant=pow(1.-abs(dot(normalize(vNo),normalize(vBlick))),3.); float mj=(floor(vMg.x+.5)==19.)?.55:.16; outgoingLight=mix(outgoingLight,diffuseColor.rgb*1.02,mj); outgoingLight+=diffuseColor.rgb*kant*.3*vec3(1.,.86,.72); outgoingLight=mix(outgoingLight,diffuseColor.rgb*1.25,min(1.,vMg.y)); if(vMg.y>0.02&&vMg.y<.9){ float sp=pow(max(0.,dot(normalize(vNo),normalize(normalize(vBlick)+vec3(-.35,.7,.45)))),18.); outgoingLight+=vec3(1.,.95,.88)*sp*vMg.y*2.4*(t.b>.5?1.6:.7);}\n#include <opaque_fragment>`);
   }; return mat;
 }
 export { lerp };

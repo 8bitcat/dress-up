@@ -5,3 +5,6 @@ dist/
 *.ipa
 *.log
 .secrets/
+tools/ut/
+server/node_modules/
+app/www/

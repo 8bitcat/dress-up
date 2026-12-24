@@ -27,7 +27,7 @@ export const slumpFro = (fro) => { let a = fro >>> 0; return () => { a = (a + 0x
 // En husdocka klär sig: ju högre smak desto bättre till temat. Färgerna tas mest ur temat.
 export function husdockaKlar(temaId, smak, slump, niva = 10) {
   const t = TEMA[temaId], ut = {}, bast = (p, w) => { const l = PER[p].filter((g) => !g.koll && g.niva <= niva + 6); const x = l.map((g) => { let m = 0; for (const k in t.stil) m += (g.stil[k] || 0) * t.stil[k]; return [m * smak + slump() * 3 * (1.25 - smak), g]; }).sort((a, b) => b[0] - a[0])[0]; return x && slump() < w ? x[1] : null; };
-  const f = () => (slump() < .35 + smak * .6 ? t.farg[Math.floor(slump() * t.farg.length)] : Math.floor(slump() * 12)), a = f(), b = f();
+  const f = () => (slump() < .35 + smak * .6 ? t.farg[Math.floor(slump() * t.farg.length)] : Math.floor(slump() * 12)), a = f(); let b = f(); for (let i = 0; i < 4 && b === a; i++) b = f();
   const ta = (p, w) => { const g = bast(p, w); if (g) ut[p] = [g.nr, p === 'frisyr' ? [1, 9, 3, 2, 4, 8, 7][Math.floor(slump() * 7)] : slump() < .7 ? a : b, slump() < .7 ? b : a, g.monster === 'slat' && slump() < .25 ? 'prick' : g.monster]; };
   if (slump() < .5) ta('klanning', 1); else { ta('topp', 1); ta(slump() < .55 ? 'kjol' : 'byxa', 1); }
   for (const [p, w] of [['sko', .97], ['frisyr', 1], ['strumpa', .5], ['jacka', .3], ['hatt', .55], ['glasogon', .2], ['orhange', .4], ['halsband', .45], ['armband', .3], ['ring', .3], ['naglar', .4], ['smink', .5], ['vaska', .4], ['rygg', .2]]) ta(p, w * (.6 + smak * .5));
