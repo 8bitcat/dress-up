@@ -1,0 +1,1 @@
+import { build } from 'esbuild'; await build({ entryPoints: ['src/server.mjs', 'src/push.mjs'], bundle: true, platform: 'node', format: 'esm', outdir: 'dist', outExtension: { '.js': '.mjs' }, logLevel: 'warning', banner: { js: "import{createRequire}from'node:module';const require=createRequire(import.meta.url);" } });

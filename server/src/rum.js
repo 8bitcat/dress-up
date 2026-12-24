@@ -1,9 +1,10 @@
 // Ett rum med upp till sex spelare. Visningen drivs av spelets egen visning.js, så att servern och telefonen följer samma regler.
-// Rummet får sova mellan händelserna: larmet väcker det vid nästa skifte, läget ligger i lagringen och var och ens klädsel på anslutningen.
+// Allt ligger i minnet på servern. Rummet får sova mellan händelserna: larmet väcker det vid nästa skifte, läget ligger i lagringen och var och ens klädsel på anslutningen.
 import { Visning, husdockaKlar } from '../../spel/js/visning.js';
 import { ALLA, PLATS } from '../../spel/js/plagg.js';
 import { TEMA, dagensTema, nastaTema } from '../../spel/js/teman.js';
 import { TID, MONSTER, POSER, SCENER, LAGEN, PLATSER } from '../../spel/js/balans.js';
+import { par } from './plattform.js';
 const MON = new Set(MONSTER.map((m) => m[0])), POS = new Set(POSER.map((p) => p[0])), SC = new Set(Object.keys(SCENER).length && !Array.isArray(SCENER) ? Object.keys(SCENER) : SCENER.map((s) => (Array.isArray(s) ? s[0] : s.id))), VANTA = 5000, PAUS = 9000;
 const VRID = new Set(['klassisk', 'dagens', 'tvafarger', 'byte', 'blixt', 'duo', 'hemligt']); void LAGEN;
 export const vridRen = (v) => (VRID.has(v) ? v : 'klassisk');
@@ -31,12 +32,12 @@ export class Rum {
   async fetch(req) {
     const q = new URL(req.url).searchParams, id = q.get('id'), kod = q.get('kod') || '', nu = Date.now(); for (const x of this.alla()) if (x.a.id === id) { this.satt(x, { borta: 1 }); try { x.w.close(1000, 'ny'); } catch { /* redan stängd */ } await this.gick(x.a); }
     const l = this.alla(); this.m ||= { kod: q.get('rum'), snabb: q.get('snabb') === '1', vrid: vridRen(q.get('vrid')), nr: 0, start: 0 }; if (!l.length && !this.V) { this.m.vrid = vridRen(q.get('vrid')); this.m.snabb = q.get('snabb') === '1'; this.m.kod = q.get('rum'); }
-    if (l.length >= PLATSER) return fel('full'); const p = new WebSocketPair(); this.ctx.acceptWebSocket(p[1]); const du = 'p' + crypto.randomUUID().slice(0, 8), u = String(q.get('u')).split('.').map(Number);
+    if (l.length >= PLATSER) return fel('full'); const p = par(); this.ctx.acceptWebSocket(p[1]); const du = 'p' + crypto.randomUUID().slice(0, 8), u = String(q.get('u')).split('.').map(Number);
     const a = { id, kod, du, namn: q.get('namn'), niva: +q.get('niva') || 1, u: { hud: u[0] % 10 || 0, ansikte: u[1] % 6 || 0, kropp: u[2] % 3 || 0 }, ord: 1 + Math.max(0, ...l.map((x) => x.a.ord)), k: {}, klar: 0, akt: nu }; p[1].serializeAttachment(a);
     const V = this.V; if (V && (V.fas === 'tema' || V.fas === 'kla')) { const i = V.d.findIndex((x) => x.hus); if (i >= 0) this.byt(i, a); }
     this.till({ w: p[1] }, { t: 'in', du, rum: this.m.snabb ? null : this.m.kod, agare: this.agare(), lobby: !this.V && !this.m.snabb, fas: null, d: this.dela() }); if (this.V) this.till({ w: p[1] }, this.fas()); this.ut({ t: 'd', d: this.dela(), agare: this.agare() }, du);
     if (this.m.snabb && !this.V) { if (!this.m.start) { this.m.start = nu + VANTA; await this.spara(); } if (this.alla().length >= PLATSER) this.m.start = nu; await this.vack(nu); } else await this.spara();
-    if (!this.m.snabb) await this.oppet(true); return new Response(null, { status: 101, webSocket: p[0] });
+    if (!this.m.snabb) await this.oppet(true); return { webSocket: p[0] };
   }
   // en spelare tar en husdockas plats, eller tvärtom
   byt(i, a) { const V = this.V, g = V.d[i]; V.d[i] = { id: a.du, namn: a.namn, niva: a.niva, utseende: a.u, kladsel: {}, klar: false, par: g.par }; for (const x of V.d) if (x.par === g.id) x.par = a.du; if (V.roster[g.id]) delete V.roster[g.id]; }
@@ -79,5 +80,5 @@ export class Rum {
   async tom() { const m = this.m; this.V = null; this.m = null; await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll(); if (m) try { if (m.snabb) await this.hub().snabbLage(m.kod, m.vrid, 0, 0); else await this.hub().rumLage(m.kod, false); } catch { /* bara listan */ } }
   async stangd(w, kod) { const a = w.deserializeAttachment(); try { w.close(kod === 1005 || kod === 1006 ? 1000 : kod); } catch { /* redan stängd */ } if (!a || a.borta) return; w.serializeAttachment({ ...a, borta: 1 }); await this.gick(a); }
 }
-export const fel = (f) => { const p = new WebSocketPair(); p[1].accept(); p[1].send(JSON.stringify({ t: 'fel', fel: f })); p[1].close(1000, f); return new Response(null, { status: 101, webSocket: p[0] }); };
+export const fel = (f) => { const p = par(); p[1].accept(); p[1].send(JSON.stringify({ t: 'fel', fel: f })); p[1].close(1000, f); return { webSocket: p[0] }; };
 void TEMA;

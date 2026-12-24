@@ -1,0 +1,42 @@
+{
+ "namn": "Dollhouse Runway: Dress Up",
+ "undertitel": "Défilé de mode entre amis",
+ "sokord": "habillage,vêtements,coiffure,ongles,styliste,mannequin,poupée,robe,maquillage,thème,vote,look",
+ "reklamtext": "Minuit sonne et les poupées se réveillent. Lisez le thème, courez de pièce en pièce, choisissez votre tenue et montez sur le podium !",
+ "beskrivning": "Quand minuit sonne, les poupées de la vieille maison se réveillent et organisent un défilé de mode. Vous êtes l’une d’elles.\n\nChaque défilé a un thème et un chrono. Courez de pièce en pièce, prenez vêtements, coiffures, chaussures et bijoux sur les étagères, et soyez à l’heure. Ensuite, tout le monde défile, prend la pose et vote pour les tenues des autres.\n\nLA GARDE-ROBE\n• 263 articles à 18 emplacements : robes, jupes, pantalons, coiffures, ongles, colliers, bagues, sacs, ailes et chapeaux\n• Changez les couleurs et les motifs, et portez une tasse en guise de chapeau si vous voulez\n• Enregistrez vos plus belles tenues\n\nLES DÉFILÉS\n• 48 thèmes, et un thème du jour identique pour tout le monde\n• Six podiums, de la table de cuisine au toit sous la lune\n• De nouveaux types de défilés s’ouvrent au fil du jeu : deux couleurs, échanges, duos\n\nENSEMBLE\n• Jusqu’à six personnes dans la même maison, en temps réel\n• Ouvrez votre salle et invitez vos amis avec un code, ou lancez une partie rapide\n• Pas de chat, juste des vêtements, des poses et des votes\n• En solo, les poupées de la maison participent, même sans internet\n\nDe nouveaux vêtements se débloquent en participant aux défilés. Pas de pub, pas de coffres aléatoires. Certaines collections s’achètent.",
+ "nytt": "Le tout premier défilé. Bienvenue dans la maison de poupée !",
+ "bilder": [
+  "Défilez à minuit !",
+  "Combinez 263 articles",
+  "Un thème à chaque défilé",
+  "Courez à travers six pièces",
+  "Tout le monde vote",
+  "Jouez ensemble en temps réel"
+ ],
+ "kop": {
+  "startpaket": [
+   "Collection Phalène de lune",
+   "Quatre vêtements et 600 boutons"
+  ],
+  "fingerborg": [
+   "Dé d’or",
+   "30 % de boutons en plus à chaque défilé"
+  ],
+  "opal": [
+   "Bal d’opale",
+   "Des vêtements assortis qui scintillent"
+  ],
+  "frost": [
+   "Collection Givre",
+   "Des vêtements assortis de glace et de neige"
+  ],
+  "knappburk": [
+   "Bocal de boutons",
+   "1 500 boutons pour la garde-robe"
+  ],
+  "allt": [
+   "Toute la maison de poupée",
+   "3 collections, bonus et 5 000 boutons"
+  ]
+ }
+}

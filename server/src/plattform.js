@@ -1,0 +1,13 @@
+// Det lilla av Cloudflares Durable Objects som index.js och rum.js använder, ovanpå Node: ett objekt per namn, SQLite för registret, minnet för rummen.
+import { DatabaseSync } from 'node:sqlite';
+export class DurableObject { constructor(ctx, env) { this.ctx = ctx; this.env = env; } }
+// ett par sammankopplade ändar: [0] får den riktiga anslutningen av server.mjs, [1] är rummets
+export function par() { const s = { a: null, ko: [], readyState: 1, riktig: null, serializeAttachment(x) { s.a = structuredClone(x); }, deserializeAttachment: () => structuredClone(s.a), send(m) { if (s.riktig) s.riktig.send(m); else s.ko.push(m); }, close(kod = 1000, skal = '') { if (s.readyState === 3) return; s.readyState = 3; if (s.riktig) s.riktig.close(kod, skal); else s.stang = [kod, skal]; }, accept() {} }; return [s, s]; }
+function sqlite(fil) { const db = new DatabaseSync(fil); db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA busy_timeout = 5000;'); const sparade = new Map(); return { db, exec(sql, ...p) { if (!p.length && /;\s*\S/.test(sql)) { db.exec(sql); return { toArray: () => [] }; } let st = sparade.get(sql); if (!st) sparade.set(sql, st = db.prepare(sql)); const v = p.map((x) => x ?? null); if (st.columns().length) { const r = st.all(...v); return { toArray: () => r }; } st.run(...v); return { toArray: () => [] }; } }; }
+export function plattform(Klass, env, fil) {
+  const alla = new Map(), hubSql = sqlite(fil), logga = (e) => console.error('fel', String(e?.stack || e).slice(0, 400));
+  const nytt = (namn) => { const id = { namn, equals: (o) => o.namn === namn }, minne = new Map(), socklar = new Set(); let larm = null, tm = null, o; const storage = { sql: hubSql, get: async (k) => minne.get(k), put: async (k, v) => { minne.set(k, structuredClone(v)); }, deleteAll: async () => { minne.clear(); }, getAlarm: async () => larm, deleteAlarm: async () => { larm = null; clearTimeout(tm); }, setAlarm: async (t) => { larm = +t; clearTimeout(tm); tm = setTimeout(() => { larm = null; Promise.resolve(o.alarm()).catch(logga); }, Math.max(0, Math.min(2 ** 31 - 1, larm - Date.now()))); } };
+    o = new Klass({ id, storage, blockConcurrencyWhile: (f) => f().catch(logga), acceptWebSocket: (w) => { w.rum = o; socklar.add(w); }, getWebSockets: () => { for (const w of socklar) if (w.readyState !== 1) socklar.delete(w); return [...socklar]; } }, env); o.tomt = () => namn !== 'hub' && !socklar.size && larm == null; return o; };
+  env.HUB = { idFromName: (namn) => ({ namn }), get: ({ namn }) => { let o = alla.get(namn); if (!o) alla.set(namn, o = nytt(namn)); return o; } };
+  setInterval(() => { for (const [n, o] of alla) if (o.tomt()) alla.delete(n); }, 60e3).unref(); return { db: hubSql.db, antal: () => alla.size - 1 };
+}

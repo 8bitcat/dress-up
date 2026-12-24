@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#2b2140}canvas{display:block;width:100vw;height:100vh}</style><body><canvas id=d></canvas><script type="module">
+// Appikonen och startbilden ritas av spelets egen värld: ?slag=ikon&v=1..4 | splash
+import { Varld } from './js/varld.js'; import { AV } from './js/plagg.js'; import { T } from './js/form.js';
+const q = new URLSearchParams(location.search), v = new Varld(document.getElementById('d')), V = +(q.get('v') || 1), g = (id, a, b, m) => [AV[id].nr, a, b, m || AV[id].monster]; window.AV = AV;
+const K = JSON.parse(q.get('k') || '{}'), kl = Object.fromEntries(Object.entries(K).map(([id, x]) => [AV[id].plats, g(id, ...x)])); const d = v.docka('jag', { hud: +(q.get('hud') || 1), ansikte: +(q.get('an') || 0), kropp: 0 }, kl); v.tillScen(q.get('scen') || 'koksbordet'); d.vilomin = 'glad'; d.minen(q.get('min') || ''); v.catwalk(d, 3.4, q.get('pose') || 'hand', 7); d.scenpos.z = 0; d.scenpos.y = .12; v.sitt([]);
+v.scenen.rot.traverse((o) => { if (o.userData?.publik) o.visible = false; }); const y = +(q.get('y') || 2.75), h = +(q.get('h') || 2.3), x = +(q.get('x') || 0); Object.assign(v.kmal, { x: x + .5, y: y + .1, z: h / 2 / Math.tan(16 * Math.PI / 180), tx: x, ty: y, tz: 0 }); v.hopp(); for (let i = 0; i < 24; i++) v.steg(.05, 1 + i * .05); void T; window.klar = 1;
+</script>

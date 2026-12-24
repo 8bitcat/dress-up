@@ -15,7 +15,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6851697766';   // Dollhouse Runway: Dress Up
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 1242×2208 (spelsessionen tar den)
-const REVIEW = 'Tap "Shop" or the coin counter on the home screen (during the first-run guide tap "Skip" first). The shop is shown from the second launch, or as soon as five levels are cleared: launch the game, close it and launch it again to see it at once. All purchases are listed there and delivered at once. Helper box is consumable (10 magnets, 10 bigger holes, 10 clocks). The others are one-time purchases and come back with "Restore purchases" at the bottom of the shop. No loot boxes.';
+const REVIEW = 'Tap the shop on the home screen or the button counter (during the first-run guide tap "Skip" first). All purchases are listed there and delivered at once. Jar of buttons is consumable (1,500 buttons, the in-game currency). The others are one-time purchases and come back with "Restore purchases" at the bottom of the shop. No loot boxes, no ads.';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -43,7 +43,7 @@ const PFX = 'io.eightbitcat.dollhouserunway.';
 // { sku: PFX + '<nyckel>', typ: 'CONSUMABLE' | 'NON_CONSUMABLE', usd: 0.99, loc: { 'en-US': [namn ≤ 30, beskrivning ≤ 45], sv: [...] } }
 const LOK = { sv: 'sv', 'en-US': 'en', 'de-DE': 'de', 'fr-FR': 'fr', 'es-ES': 'es', it: 'it', 'pt-BR': 'pt', 'nl-NL': 'nl', da: 'da', no: 'nb', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', ms: 'ms' };
 const TX = Object.fromEntries(Object.entries(LOK).map(([l, k]) => [l, JSON.parse(fs.readFileSync(path.join(HAR, 'texter', k + '.json'), 'utf8')).kop]));
-const PRODUKTER = [['matsack', 'NON_CONSUMABLE', 0.99], ['hjalplada', 'CONSUMABLE', 2.99], ['halkanter', 'NON_CONSUMABLE', 3.99], ['ryggsack', 'NON_CONSUMABLE', 5.99], ['allt', 'NON_CONSUMABLE', 11.99]].map(([k, typ, usd]) => ({ sku: PFX + k, typ, usd, loc: Object.fromEntries(Object.keys(LOK).map((l) => [l, TX[l][k]])) }));
+const PRODUKTER = [['startpaket', 'NON_CONSUMABLE', 0.99], ['fingerborg', 'NON_CONSUMABLE', 4.99], ['opal', 'NON_CONSUMABLE', 2.99], ['frost', 'NON_CONSUMABLE', 2.99], ['knappburk', 'CONSUMABLE', 1.99], ['allt', 'NON_CONSUMABLE', 19.99]].map(([k, typ, usd]) => ({ sku: PFX + k, typ, usd, loc: Object.fromEntries(Object.keys(LOK).map((l) => [l, TX[l][k]])) }));
 for (const P of PRODUKTER) {
   P.namn = P.loc['en-US'][0];   // referensnamnet i App Store Connect
   for (const [l, [n, d]] of Object.entries(P.loc)) if (!n || !d || n.length > 30 || d.length > 45) throw new Error(`fel längd (${P.sku} ${l}): "${n}" ${n?.length}/30, "${d}" ${d?.length}/45`);

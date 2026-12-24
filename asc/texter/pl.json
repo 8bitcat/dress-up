@@ -1,0 +1,42 @@
+{
+ "namn": "Dollhouse Runway: Dress Up",
+ "undertitel": "Pokaz mody ze znajomymi",
+ "sokord": "ubieranie,ubrania,fryzura,paznokcie,szafa,stylistka,modelka,lalka,sukienka,makijaż,moda,wybieg",
+ "reklamtext": "Zegar wybija północ i lalki się budzą. Przeczytaj temat, biegnij przez pokoje, wybierz strój i wyjdź na wybieg!",
+ "beskrivning": "Kiedy zegar wybija północ, lalki w starym domku budzą się i urządzają pokaz mody. Jesteś jedną z nich.\n\nKażdy pokaz ma temat i zegar. Biegnij przez pokoje, bierz z półek ubrania, fryzury, buty i biżuterię i przygotuj się, zanim skończy się czas. Potem wszyscy wychodzą na wybieg, pozują i głosują na stroje innych.\n\nSZAFA\n• 263 elementy w 18 miejscach: sukienki, spódnice, spodnie, fryzury, paznokcie, naszyjniki, pierścionki, torebki, skrzydła i kapelusze\n• Zmieniaj kolory i wzory, a jeśli chcesz, załóż filiżankę zamiast kapelusza\n• Zapisuj swoje najlepsze stroje\n\nPOKAZY\n• 48 tematów i temat dnia, taki sam dla wszystkich\n• Sześć wybiegów, od kuchennego stołu po dach w świetle księżyca\n• Z czasem otwierają się nowe rodzaje pokazów, na przykład dwa kolory, wymiana i duety\n\nRAZEM\n• Do sześciu osób w jednym domku dla lalek, w czasie rzeczywistym\n• Otwórz własny pokój i zaproś znajomych kodem albo dołącz do szybkiej gry\n• Bez czatu: tylko ubrania, pozy i głosy\n• Gdy grasz bez innych, dołączają lalki z domku, także bez internetu\n\nNowe ubrania odblokowujesz, biorąc udział w pokazach. Bez reklam i bez losowych skrzynek. Niektóre kolekcje można kupić.",
+ "nytt": "Pierwszy w historii pokaz. Witaj w domku dla lalek!",
+ "bilder": [
+  "Wyjdź na wybieg o północy!",
+  "Łącz 263 elementy stroju",
+  "Nowy temat w każdym pokazie",
+  "Biegnij przez sześć pokoi",
+  "Wszyscy głosują na stroje",
+  "Grajcie razem na żywo"
+ ],
+ "kop": {
+  "startpaket": [
+   "Kolekcja Ćmy Księżycowej",
+   "Cztery ubrania i 600 guzików"
+  ],
+  "fingerborg": [
+   "Złoty Naparstek",
+   "30% więcej guzików w każdym pokazie"
+  ],
+  "opal": [
+   "Opalowy Bal",
+   "Pasujące do siebie, mieniące się ubrania"
+  ],
+  "frost": [
+   "Kolekcja Mrozu",
+   "Pasujące do siebie ubrania z lodu i śniegu"
+  ],
+  "knappburk": [
+   "Słoik guzików",
+   "1500 guzików do szafy"
+  ],
+  "allt": [
+   "Cały domek dla lalek",
+   "3 kolekcje, bonus i 5000 guzików"
+  ]
+ }
+}

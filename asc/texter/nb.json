@@ -1,0 +1,42 @@
+{
+ "namn": "Dollhouse Runway: Dress Up",
+ "undertitel": "Motevisning med venner",
+ "sokord": "kle opp,klær,frisyre,negler,garderobe,stylist,modell,dukke,kjole,sminke,tema,stemme,catwalk,mote",
+ "reklamtext": "Klokka slår midnatt og dukkene våkner. Les temaet, løp gjennom rommene, velg antrekk og gå ut på catwalken!",
+ "beskrivning": "Når klokka slår midnatt, våkner dukkene i det gamle dukkehuset og holder motevisning. Du er en av dem.\n\nHver visning har et tema og en klokke. Løp gjennom rommene, plukk klær, hår, sko og smykker fra hyllene, og bli klar før tiden er ute. Så går alle ut på catwalken, poserer og stemmer på hverandres antrekk.\n\nGARDEROBEN\n• 263 plagg på 18 plasser: kjoler, skjørt, bukser, frisyrer, negler, halskjeder, ringer, vesker, vinger og hatter\n• Bytt farge og mønster, og bruk en tekopp som hatt om du vil\n• Lagre de beste antrekkene dine\n\nVISNINGENE\n• 48 temaer, og et dagens tema som er likt for alle\n• Seks catwalker, fra kjøkkenbordet til det månelyse taket\n• Nye typer visninger åpnes mens du spiller, for eksempel tofarget, bytter og duo\n\nSAMMEN\n• Opptil seks spillere i samme dukkehus i sanntid\n• Åpne ditt eget rom og inviter venner med en kode, eller bli med på en hurtigkamp\n• Ingen chat, bare klær, positurer og stemmer\n• Spiller du alene, blir dukkene i huset med, også uten nett\n\nDu låser opp nye klær ved å være med på visninger. Ingen reklame og ingen lykkebokser. Noen kolleksjoner kan kjøpes.",
+ "nytt": "Den aller første visningen. Velkommen til dukkehuset!",
+ "bilder": [
+  "Gå på midnattens catwalk!",
+  "Kombiner 263 plagg",
+  "Nytt tema i hver visning",
+  "Løp gjennom seks rom",
+  "Alle stemmer på antrekkene",
+  "Spill sammen i sanntid"
+ ],
+ "kop": {
+  "startpaket": [
+   "Månemøllens kolleksjon",
+   "Fire plagg og 600 knapper"
+  ],
+  "fingerborg": [
+   "Gullfingerbølet",
+   "30 % flere knapper i hver visning"
+  ],
+  "opal": [
+   "Opalballet",
+   "Klær som hører sammen og skimrer"
+  ],
+  "frost": [
+   "Frostkolleksjonen",
+   "Klær som hører sammen, av is og snø"
+  ],
+  "knappburk": [
+   "Knappekrukke",
+   "1500 knapper til garderoben"
+  ],
+  "allt": [
+   "Hele dukkehuset",
+   "3 kolleksjoner, bonus og 5000 knapper"
+  ]
+ }
+}

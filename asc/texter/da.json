@@ -1,0 +1,42 @@
+{
+ "namn": "Dollhouse Runway: Dress Up",
+ "undertitel": "Modeshow med venner",
+ "sokord": "klæd ud,tøj,frisure,negle,garderobe,stylist,model,dukke,kjole,makeup,tema,stem,catwalk,mode",
+ "reklamtext": "Klokken slår midnat, og dukkerne vågner. Læs temaet, løb gennem rummene, vælg dit tøj, og gå ud på catwalken!",
+ "beskrivning": "Når klokken slår midnat, vågner dukkerne i det gamle dukkehus og holder modeshow. Du er en af dem.\n\nHvert show har et tema og et ur. Løb gennem rummene, tag tøj, hår, sko og smykker fra hylderne, og bliv klar, før tiden er gået. Så går alle ud på catwalken, poserer og stemmer på hinandens tøj.\n\nGARDEROBEN\n• 263 stykker på 18 pladser: kjoler, nederdele, bukser, frisurer, negle, halskæder, ringe, tasker, vinger og hatte\n• Skift farve og mønster, og brug en tekop som hat, hvis du vil\n• Gem dine bedste outfits\n\nSHOWENE\n• 48 temaer og et dagens tema, der er ens for alle\n• Seks catwalks, fra køkkenbordet til det månelyse tag\n• Nye slags shows åbner, mens du spiller, for eksempel tofarvet, byt og duo\n\nSAMMEN\n• Op til seks spillere i samme dukkehus i realtid\n• Åbn dit eget rum, og inviter venner med en kode, eller hop ind i en hurtig kamp\n• Ingen chat, kun tøj, positurer og stemmer\n• Spiller du alene, er husets dukker med, også uden internet\n\nDu låser nyt tøj op ved at være med i shows. Ingen reklamer og ingen lootbokse. Nogle kollektioner kan købes.",
+ "nytt": "Det allerførste show. Velkommen til dukkehuset!",
+ "bilder": [
+  "Gå på midnattens catwalk!",
+  "Kombiner 263 stykker tøj",
+  "Nyt tema i hvert show",
+  "Løb gennem seks rum",
+  "Alle stemmer på tøjet",
+  "Spil sammen i realtid"
+ ],
+ "kop": {
+  "startpaket": [
+   "Månemøllets kollektion",
+   "Fire stykker tøj og 600 knapper"
+  ],
+  "fingerborg": [
+   "Gyldent Fingerbøl",
+   "30 % flere knapper i hvert show"
+  ],
+  "opal": [
+   "Opalballet",
+   "Tøj, der passer sammen og skinner"
+  ],
+  "frost": [
+   "Frostkollektionen",
+   "Tøj, der passer sammen, af is og sne"
+  ],
+  "knappburk": [
+   "Glas med knapper",
+   "1.500 knapper til garderoben"
+  ],
+  "allt": [
+   "Hele dukkehuset",
+   "3 kollektioner, bonus og 5.000 knapper"
+  ]
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "namn": "Dollhouse Runway: Dress Up",
+ "undertitel": "Desfile de moda con amigos",
+ "sokord": "vestir,ropa,peinado,uñas,armario,estilista,modelo,muñeca,vestido,maquillaje,tema,votar,pasarela",
+ "reklamtext": "Dan las doce y las muñecas despiertan. Lee el tema, corre por las habitaciones, elige tu conjunto y sal a la pasarela.",
+ "beskrivning": "Cuando dan las doce, las muñecas de la vieja casa despiertan y organizan un desfile de moda. Tú eres una de ellas.\n\nCada desfile tiene un tema y un reloj. Corre por las habitaciones, coge ropa, peinados, zapatos y joyas de los estantes y prepárate antes de que se acabe el tiempo. Después todo el mundo sale a la pasarela, posa y vota los conjuntos de los demás.\n\nEL ARMARIO\n• 263 piezas en 18 lugares: vestidos, faldas, pantalones, peinados, uñas, collares, anillos, bolsos, alas y sombreros\n• Cambia colores y estampados, y ponte una taza de té de sombrero si quieres\n• Guarda tus mejores conjuntos\n\nLOS DESFILES\n• 48 temas, y un tema del día igual para todo el mundo\n• Seis pasarelas, de la mesa de la cocina al tejado bajo la luna\n• Al jugar se abren nuevos tipos de desfile: dos colores, intercambios y dúos\n\nEN COMPAÑÍA\n• Hasta seis personas en la misma casa de muñecas, en tiempo real\n• Abre tu propia sala e invita con un código, o entra en una partida rápida\n• Sin chat: solo ropa, poses y votos\n• Si juegas a solas, participan las muñecas de la casa, incluso sin internet\n\nDesbloqueas ropa nueva participando en desfiles. Sin anuncios ni cajas de botín. Algunas colecciones se pueden comprar.",
+ "nytt": "El primer desfile de todos. ¡Te damos la bienvenida a la casa de muñecas!",
+ "bilder": [
+  "¡Desfila a medianoche!",
+  "Combina 263 piezas",
+  "Un tema nuevo en cada desfile",
+  "Corre por seis habitaciones",
+  "Todo el mundo vota",
+  "Jugad en tiempo real"
+ ],
+ "kop": {
+  "startpaket": [
+   "Colección Polilla Lunar",
+   "Cuatro prendas y 600 botones"
+  ],
+  "fingerborg": [
+   "Dedal de Oro",
+   "Un 30 % más de botones en cada desfile"
+  ],
+  "opal": [
+   "Baile de Ópalo",
+   "Prendas a juego que brillan"
+  ],
+  "frost": [
+   "Colección Escarcha",
+   "Prendas a juego de hielo y nieve"
+  ],
+  "knappburk": [
+   "Tarro de botones",
+   "1500 botones para el armario"
+  ],
+  "allt": [
+   "Toda la casa de muñecas",
+   "3 colecciones, bono y 5000 botones"
+  ]
+ }
+}

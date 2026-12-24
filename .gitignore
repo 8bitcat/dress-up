@@ -8,3 +8,5 @@ dist/
 tools/ut/
 server/node_modules/
 app/www/
+server/dist/
+server/data/

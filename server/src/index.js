@@ -1,4 +1,4 @@
-// Dollhouse Runway – servern (Cloudflare Worker + en SQLite-Durable Object, gratisnivån, ingen cron). Kontraktet står i README.md.
+// Dollhouse Runway – servern: adresserna, registret (kompisar) och push. Körs i Node på egen server, se server.mjs och README.md.
 //   POST /reg       {id, namn, sprak, tz, token?, niva?}     → {kod}
 //   GET  /vanner?id=                                        → {kod, vanner:[{kod, namn, niva, inne, rum}]}
 //   POST /van       {id, kod}                                → {ok} | {ok:false, fel:'kod'|'egen'|'full'|'id'}
@@ -8,7 +8,7 @@
 //   GET  /spel?id=&namn=&niva=&u=&rum=<kod>|snabb&vrid=       WebSocket, se rum.js
 //   GET  /r/<kod>, /v/<kod>  landningssida för delade koder   ·   GET / → en rad text
 //   POST /test/skicka {nyckel, token, sprak} · /test/tillbaka {nyckel, nu, koder} · /test/larm {nyckel}
-import { DurableObject } from 'cloudflare:workers';
+import { DurableObject } from './plattform.js';
 import { Rum, fel, vridRen } from './rum.js';
 import { SPRAK, TITEL, text } from './texter.js';
 import { giltigtNamn, namnFor } from '../../spel/js/namn.js';
@@ -43,27 +43,8 @@ const tystH = (h) => h < TYST_TILL || h >= TYST_FRAN;
 const tyst = (nu, tz) => tystH(lokal(nu, tz).h);
 
 // ---------- APNs ----------
-let jwt = null, jwtT = 0;
-const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-async function apnsJwt(env) {
-  const s = Math.floor(Date.now() / 1000);
-  if (jwt && s - jwtT < 50 * 60) return jwt;
-  const pem = String(env.APNS_KEY || '').replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
-  const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
-  const key = await crypto.subtle.importKey('pkcs8', der, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
-  const enc = (o) => b64u(new TextEncoder().encode(JSON.stringify(o)));
-  const h = enc({ alg: 'ES256', kid: env.APNS_KEY_ID }), k = enc({ iss: env.TEAM_ID, iat: s });
-  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(`${h}.${k}`));
-  jwt = `${h}.${k}.${b64u(sig)}`; jwtT = s;
-  return jwt;
-}
-async function skickaPush(env, token, body, typ, extra = {}) {
-  if (!env.APNS_KEY) return { status: 0, reason: 'ingen APNS_KEY' };
-  try {
-    const r = await fetch(`https://api.push.apple.com/3/device/${token}`, { method: 'POST', headers: { authorization: `bearer ${await apnsJwt(env)}`, 'apns-topic': env.TOPIC, 'apns-push-type': 'alert', 'apns-priority': '5', 'apns-expiration': String(Math.floor(Date.now() / 1000) + (typ === 'rum' ? 1800 : 21600)), 'apns-collapse-id': typ, 'content-type': 'application/json' }, body: JSON.stringify({ aps: { alert: { title: TITEL, body }, sound: 'default' }, typ, ...extra }) });
-    if (r.status === 200) return { status: 200 }; const f = await r.json().catch(() => ({})); return { status: r.status, reason: f.reason || '' };
-  } catch (e) { return { status: 0, reason: String(e) }; }
-}
+// Huvudprogrammet har inget nätverk. Själva sändningen gör push.mjs i en egen container, som bara tar emot token och text på en socket.
+async function skickaPush(env, token, body, typ, extra = {}) { return env.push ? env.push({ token, typ, giltig: typ === 'rum' ? 1800 : 21600, last: { aps: { alert: { title: TITEL, body }, sound: 'default' }, typ, ...extra } }) : { status: 0, reason: 'push är av' }; }
 const borta = (r) => r.status === 410 || /BadDeviceToken|DeviceTokenNotForTopic|Unregistered/.test(r.reason || ''), hubOf = (env) => env.HUB.get(env.HUB.idFromName('hub'));
 async function pushAlla(env, lista, typ, namn, extra, hub = hubOf(env)) { const res = await Promise.all(lista.map((p) => skickaPush(env, p.token, text(typ, p.sprak, namn), typ, extra))), bort = lista.filter((p, i) => borta(res[i])).map((p) => p.token); if (bort.length) await hub.glomToken(bort); return res; }
 const landning = (kod, rum) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-itunes-app" content="app-id=${APP_ID}"><meta name="robots" content="noindex"><title>Dollhouse Runway</title>
@@ -76,7 +57,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: C });
     if (req.method === 'GET' || req.method === 'HEAD') {
       if (sok === '/') return new Response('Dollhouse Runway – the clock strikes midnight.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
-      if (sok === '/spel') return spelIn(req, env, url.searchParams, nu);
+      if (sok === '/spel') return new Response('WebSocket\n', { status: 426 });
       if (/^\/[rv]\/\d{6}$/.test(sok)) return new Response(landning(sok.slice(3), sok[1] === 'r'), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
       if (sok === '/vanner') { const id = url.searchParams.get('id') || ''; return ID_RE.test(id) ? svar(await hub.vanner(id, nu)) : svar({ ok: false, fel: 'id' }, 400); }
       return svar({ ok: false, fel: 'okänd adress' }, 404);
@@ -96,14 +77,14 @@ export default {
     if (sok === '/bort') return svar(await hub.bort(id)); return svar({ ok: false, fel: 'okänd adress' }, 404);
   },
 };
-async function spelIn(req, env, q, nu) {
-  if (req.headers.get('upgrade') !== 'websocket') return new Response('WebSocket\n', { status: 426 }); const id = q.get('id') || '', rum = q.get('rum') || '', vrid = vridRen(q.get('vrid')); if (!ID_RE.test(id)) return fel('id'); let r;
+export async function spelIn(env, q, nu) {
+  const id = q.get('id') || '', rum = q.get('rum') || '', vrid = vridRen(q.get('vrid')); if (!ID_RE.test(id)) return fel('id'); let r;
   if (rum === 'snabb') r = await hubOf(env).snabb(id, vrid, nu); else if (KOD_RE.test(rum)) r = await hubOf(env).rumLov(id, rum, nu); else return fel('kod'); if (!r.ok) return fel(r.fel);
   const u = new URL('https://rum/'); u.search = new URLSearchParams({ id, kod: r.kod || '', rum: r.rum, snabb: rum === 'snabb' ? 1 : 0, vrid, namn: namnRen(q.get('namn'), id), niva: heltal(q.get('niva'), 1, 99), u: String(q.get('u') || '0.0.0').slice(0, 12) }).toString();
-  return env.HUB.get(env.HUB.idFromName('rum:' + r.rum)).fetch(new Request(u, { headers: req.headers }));
+  return env.HUB.get(env.HUB.idFromName('rum:' + r.rum)).fetch({ url: u.href });
 }
 
-// ---------- samma klass har två roller: objektet «hub» är registret, alla andra är rum (kontots gratis objekttyper är få) ----------
+// ---------- samma klass har två roller: objektet «hub» är registret, alla andra är rum ----------
 export class Hub extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); if (!ctx.id.equals(env.HUB.idFromName('hub'))) { this.rummet = new Rum(ctx, env, () => hubOf(env)); return; } this.sql = ctx.storage.sql;

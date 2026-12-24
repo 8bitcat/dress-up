@@ -1,6 +1,6 @@
 // Dollhouse Runway: Dress Up i App Store Connect via App Store Connect API – kopierad från heroes-tycoon/asc/asc-app.mjs
 // 2026-12-20 (som kom från mobilfabriken) och anpassad: bara iPhone (stående skärmbilder 6,9" + 6,5", ingen iPad),
-// kategori Games → Puzzle, Casual, åldersgräns 4+ (Apple ID 6851697766). Texterna läses ur app/appstore-en.md
+// kategori Games → Casual, Role Playing, åldersgräns 4+ (Apple ID 6851697766). Texterna läses ur app/appstore-en.md
 // (en-US, huvudspråk) och app/appstore.md (sv) plus 13 språkfiler app/appstore-<språk>.md (skrivna 2026-12-21).
 //   node asc/asc-app.mjs koll        finns appen? versioner, språk, bygge, pris, granskning, åldersgräns
 //   node asc/asc-app.mjs grund       allt utan texter och bilder: info + push på App ID + släpps efter godkännande + pris
@@ -69,13 +69,15 @@ function lasTexter(fil) {
 const SPELSPRAK = { sv: 'sv', 'en-US': 'en', 'de-DE': 'de', 'fr-FR': 'fr', 'es-ES': 'es', it: 'it', 'pt-BR': 'pt', 'nl-NL': 'nl', da: 'da', no: 'nb', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', ms: 'ms' };
 // texterna finns inte förrän spelsessionen skriver dem: utan app/appstore-en.md blir SPRAK tomt och bara grunden körs
 const SPRAK = {}, TXT = path.join(APP, '..', 'asc', 'texter');   // asc/texter/<spelspråk>.json, granskade av tools/butikskoll.mjs
-const NOTER = `Dollhouse Runway: Dress Up is an offline puzzle game in 3D. Drag anywhere on the screen to steer the hole; swallow what the order at the top asks for before the clock runs out.
+const NOTER = `Dollhouse Runway: Dress Up is a dress-up game. Dolls in an old dollhouse hold a fashion show at midnight: you get a theme and two minutes, pick clothes in the rooms of the house, walk the runway, and everyone votes.
 
 A short guide starts on first launch (tap "Skip" to leave it). No account or login is needed.
 
-PURCHASES: tap the coin counter or "Shop" on the home screen. The shop is shown from the second launch, or as soon as five levels are cleared. To see it at once: launch the game, close it, and launch it again. All purchases are delivered at once. Restore purchases is at the bottom of the shop and in the menu.
+MULTIPLAYER: tap "Play" to start a show. With an internet connection the game looks for other players for a few seconds; empty places are filled by dolls that the game controls, so a show can always be played by one person, also offline. To test two devices: tap "Friends", open your own room on one device and type the code on the other.
 
-FRIENDS: the six-digit friend code only shares a player name from a built-in list, the number of cleared levels and today's time. There is no chat and no text written by players. "Delete my online data" is in the menu.
+SAFETY: there is no chat, no text and no pictures made by players. Player names are picked from a built-in list. Players can be removed and blocked under "Friends". The dolls always wear a fixed bodysuit under the clothes.
+
+PURCHASES: tap the shop on the home screen or the button counter. All purchases are delivered at once. "Restore purchases" is at the bottom of the shop.
 
 There are no ads and no loot boxes.`;
 for (const [loc, k] of Object.entries(SPELSPRAK)) { const f = path.join(TXT, k + '.json'); if (!fs.existsSync(f)) continue; const J = JSON.parse(fs.readFileSync(f, 'utf8')); SPRAK[loc] = { namn: J.namn, undertitel: J.undertitel, promo: J.reklamtext, beskrivning: J.beskrivning, nyckelord: J.sokord, nytt: J.nytt, support: 'https://8bitcat.github.io/dress-up/spel/support.html', marknad: 'https://8bitcat.github.io/dress-up/', noter: loc === 'en-US' ? NOTER : null }; }
@@ -146,8 +148,8 @@ async function info() {
   const app = await appen(), i = await infoAv(app);
   await call('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } });
   console.log('✓ innehållsrättigheter: inget tredjepartsinnehåll');
-  await call('PATCH', `/v1/appInfos/${i.id}`, { data: { type: 'appInfos', id: i.id, relationships: { primaryCategory: rel('appCategories', 'GAMES'), primarySubcategoryOne: rel('appCategories', 'GAMES_PUZZLE'), primarySubcategoryTwo: rel('appCategories', 'GAMES_CASUAL') } } });
-  console.log('✓ kategori: Games → Puzzle, Casual');
+  await call('PATCH', `/v1/appInfos/${i.id}`, { data: { type: 'appInfos', id: i.id, relationships: { primaryCategory: rel('appCategories', 'GAMES'), primarySubcategoryOne: rel('appCategories', 'GAMES_CASUAL'), primarySubcategoryTwo: rel('appCategories', 'GAMES_ROLE_PLAYING') } } });
+  console.log('✓ kategori: Games → Casual, Role Playing');
   const lok = await alla(`/v1/appInfos/${i.id}/appInfoLocalizations`);
   // utan texter: bara integritets-URL:en på de språk som redan finns (namnet står kvar som det reserverades)
   if (!SPRAK['en-US']) for (const l of lok) {
@@ -167,7 +169,7 @@ async function info() {
   // En ny app har null i alla fält, så typen avgörs av listorna (samma svar som Pixelcity har, 2026-11-25).
   // Ja/nej-frågorna → false, gradfrågorna → NONE. Okända fält med värde följer typen på värdet.
   const JANEJ = ['messagingAndChat', 'gambling', 'parentalControls', 'advertising', 'healthOrWellnessTopics', 'unrestrictedWebAccess', 'lootBox', 'socialMedia', 'ageAssurance', 'userGeneratedContent', 'socialMediaAgeRestricted', 'sharedLocation', 'datingAndRelationships'];
-  // Dollhouse Runway: styra ett hål som sväljer saker, inreda en grotta – inget våld, ingen skräck, inga slumplådor, ingen chatt
+  // Dollhouse Runway: klä en docka och gå på catwalk – inget våld, ingen skräck, inga slumplådor, ingen chatt
   // (kompiskoden är sex siffror utan text), inget konto, ingen reklam → allt NONE/false = 4+. Köp i appen anges separat.
   const MILD = {};
   const GRAD = ['sexualContentGraphicAndNudity', 'horrorOrFearThemes', 'violenceRealisticProlongedGraphicOrSadistic', 'matureOrSuggestiveThemes', 'violenceCartoonOrFantasy', 'medicalOrTreatmentInformation', 'alcoholTobaccoOrDrugUseOrReferences', 'gamblingSimulated', 'violenceRealistic', 'profanityOrCrudeHumor', 'contests', 'gunsOrOtherWeapons', 'sexualContentOrNudity'];

@@ -17,3 +17,6 @@ Rekommenderade val utan att fråga (uppdraget 2026-12-24, start-1798115513996).
 - Dagsbonusen räknas på antal spelade dagar och nollas aldrig, så en missad dag kostar ingenting.
 - Startpaketet ligger alltid kvar i butiken till samma pris. Ingen nedräkning visas.
 - Servern gör om ett rum till husdockor när någon lämnar, så att visningen går klart för de andra.
+- 24 dec: Servern för flera spelare ligger hos Hetzner, på samma maskin som statistiken (Carl: «flytta allting till samma ställe som statistikservern»). Cloudflare tog inte emot fler Durable Objects. Ingen ny kostnad.
+- 24 dec: Appikonen är dockan med tekopp på huvudet på det månbelysta taket. Den syns tydligt i litet format och liknar inget annat klädspel.
+- 24 dec: Kategori Games → Casual, Role Playing. Köpens priser: 0,99 / 4,99 / 2,99 / 2,99 / 1,99 / 19,99 dollar, samma som butiken i spelet räknar med.

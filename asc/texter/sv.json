@@ -1,0 +1,42 @@
+{
+ "namn": "Dollhouse Runway: Dress Up",
+ "undertitel": "Modevisning med kompisar",
+ "sokord": "klä upp,kläder,frisyr,naglar,garderob,stylist,modell,docka,klänning,smink,tema,rösta,catwalk,flera",
+ "reklamtext": "Klockan slår midnatt och dockorna vaknar. Läs temat, spring genom rummen, välj dina kläder och gå ut på catwalken!",
+ "beskrivning": "När klockan slår midnatt vaknar dockorna i det gamla dockhuset och håller modevisning. Du är en av dem.\n\nVarje visning har ett tema och en klocka. Spring genom rummen, plocka kläder, hår, skor och smycken från hyllorna och bli klar innan tiden är slut. Sedan går alla ut på catwalken, poserar och röstar på varandras kläder.\n\nGARDEROBEN\n• 263 plagg på 18 platser: klänningar, kjolar, byxor, frisyrer, naglar, halsband, ringar, väskor, vingar och hattar\n• Byt färg och mönster, och ha en tekopp som hatt om du vill\n• Spara dina bästa stilar\n\nVISNINGARNA\n• 48 teman, och ett dagens tema som är lika för alla\n• Sex catwalkar, från köksbordet till det månbelysta taket\n• Nya sorters visningar öppnas medan du spelar, till exempel tvåfärgat, byten och duo\n\nTILLSAMMANS\n• Upp till sex spelare i samma dockhus i realtid\n• Öppna ett eget rum och bjud in kompisar med en kod, eller gå in i en snabbmatch\n• Ingen chatt, bara kläder, poser och röster\n• Spelar du ensam är husets dockor med, även utan internet\n\nDu låser upp nya kläder genom att vara med på visningar. Ingen reklam och inga slumplådor. Några kollektioner går att köpa.",
+ "nytt": "Den allra första visningen. Välkommen till dockhuset!",
+ "bilder": [
+  "Gå på midnattens catwalk!",
+  "Kombinera 263 plagg",
+  "Nytt tema varje visning",
+  "Spring genom sex rum",
+  "Alla röstar på kläderna",
+  "Spela ihop i realtid"
+ ],
+ "kop": {
+  "startpaket": [
+   "Månmalens kollektion",
+   "Fyra plagg och 600 knappar"
+  ],
+  "fingerborg": [
+   "Gyllene fingerborgen",
+   "30 % fler knappar i varje visning"
+  ],
+  "opal": [
+   "Opalbalen",
+   "Kläder som hör ihop och skimrar"
+  ],
+  "frost": [
+   "Frostens kollektion",
+   "Kläder som hör ihop, av is och snö"
+  ],
+  "knappburk": [
+   "Knappburk",
+   "1 500 knappar till garderoben"
+  ],
+  "allt": [
+   "Allt i dockhuset",
+   "3 kollektioner, bonus och 5 000 knappar"
+  ]
+ }
+}

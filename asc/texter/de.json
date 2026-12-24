@@ -1,0 +1,42 @@
+{
+ "namn": "Dollhouse Runway: Dress Up",
+ "undertitel": "Modenschau mit Freunden",
+ "sokord": "anziehen,kleider,frisur,nägel,schrank,stylist,model,puppe,schminken,mode,thema,laufsteg,outfit",
+ "reklamtext": "Die Uhr schlägt Mitternacht, die Puppen erwachen. Lies das Thema, lauf durch die Zimmer, wähle dein Outfit und ab auf den Laufsteg!",
+ "beskrivning": "Wenn die Uhr Mitternacht schlägt, erwachen die Puppen im alten Puppenhaus und veranstalten eine Modenschau. Du bist eine von ihnen.\n\nJede Show hat ein Thema und eine Uhr. Lauf durch die Zimmer, nimm Kleider, Haare, Schuhe und Schmuck aus den Regalen und werde fertig, bevor die Zeit um ist. Dann gehen alle über den Laufsteg, posieren und stimmen über die Outfits der anderen ab.\n\nDER KLEIDERSCHRANK\n• 263 Teile an 18 Stellen: Kleider, Röcke, Hosen, Frisuren, Nägel, Ketten, Ringe, Taschen, Flügel und Hüte\n• Wechsle Farben und Muster und trag eine Teetasse als Hut, wenn du magst\n• Speichere deine besten Outfits\n\nDIE SHOWS\n• 48 Themen und ein Thema des Tages, das für alle gleich ist\n• Sechs Laufstege, vom Küchentisch bis zum Dach im Mondschein\n• Beim Spielen öffnen sich neue Arten von Shows, zum Beispiel zweifarbig, Tausch und Duo\n\nZUSAMMEN\n• Bis zu sechs Spieler im selben Puppenhaus, in Echtzeit\n• Öffne dein eigenes Zimmer und lade Freunde mit einem Code ein, oder starte ein Schnellspiel\n• Kein Chat, nur Kleider, Posen und Stimmen\n• Spielst du allein, sind die Puppen des Hauses dabei, auch ohne Internet\n\nNeue Kleider schaltest du frei, indem du an Shows teilnimmst. Keine Werbung und keine Lootboxen. Einige Kollektionen kann man kaufen.",
+ "nytt": "Die allererste Show. Willkommen im Puppenhaus!",
+ "bilder": [
+  "Lauf über den Mitternachtslaufsteg!",
+  "Kombiniere 263 Teile",
+  "Jede Show hat ein neues Thema",
+  "Lauf durch sechs Zimmer",
+  "Alle stimmen ab",
+  "Spielt zusammen in Echtzeit"
+ ],
+ "kop": {
+  "startpaket": [
+   "Mondfalter-Kollektion",
+   "Vier Teile und 600 Knöpfe"
+  ],
+  "fingerborg": [
+   "Goldener Fingerhut",
+   "30 % mehr Knöpfe in jeder Show"
+  ],
+  "opal": [
+   "Opalball",
+   "Passende Kleider, die schimmern"
+  ],
+  "frost": [
+   "Frost-Kollektion",
+   "Passende Kleider aus Eis und Schnee"
+  ],
+  "knappburk": [
+   "Glas voller Knöpfe",
+   "1.500 Knöpfe für den Kleiderschrank"
+  ],
+  "allt": [
+   "Das ganze Puppenhaus",
+   "3 Kollektionen, Bonus und 5.000 Knöpfe"
+  ]
+ }
+}

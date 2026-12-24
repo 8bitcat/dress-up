@@ -2,6 +2,6 @@
   "name": "dollhouse-runway-server",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node test.mjs" },
-  "devDependencies": { "wrangler": "^4" }
+  "scripts": { "bygg": "node bygg.mjs", "test": "node test.mjs" },
+  "devDependencies": { "esbuild": "^0.25.0", "ws": "^8.18.0" }
 }
