@@ -1,8 +1,5 @@
-# Dollhouse Runway: Dress Up – servern: kompisar via sexsiffrig kod, dagens resultat (ben hittade i dag),
-# kompispush («din kompis gräver nu») och kom tillbaka-push (tysta timmar 21–08). Gratisnivån: Worker + en SQLite-Durable
-# Object (larm i stället för cron). Kopierad från heroes-tycoon/server 2026-12-20.
-# Driftsätt: bash tools/server-deploy.sh  (första gången med --secrets). Kontraktet står i README.md.
-# Hemligheter: APNS_KEY = Apples .p8 (teamnyckeln LSUKCX663J), TEST_NYCKEL = nyckeln för /test/*.
+# Dollhouse Runway – servern: rum i realtid, snabbmatch, kompisar och push. Gratisnivån: Worker + en SQLite-Durable Object (larm i stället för cron).
+# Driftsätt: bash tools/server-deploy.sh (första gången med --secrets). Hemligheter: APNS_KEY, TEST_NYCKEL.
 name = "dollhouserunway"
 main = "src/index.js"
 compatibility_date = "2026-09-01"

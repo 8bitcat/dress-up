@@ -29,12 +29,12 @@ export class Guide {
   tick() {
     if (!this.igang) return; const s = this.steg, sp = this.sp; if (s.klart?.(sp)) { this.vidare(); return; }
     const fas = sp.V?.fas, ratt = { rum: fas === 'kla', plagg: fas === 'kla', fler: fas === 'kla', klar: fas === 'kla', rosta: fas === 'catwalk', pose: fas === 'catwalk', hamta: fas === 'resultat' || fas === 'slut' }[s.id], m = s.pa && this.mal(), vila = !ratt || !!sp.ui.oppet || (s.pa && !m); if (s.id === 'plagg' && fas === 'kla' && !sp.gard.oppen && !sp.jagGar()) { this.i = -1; this.vidare(); return; }
-    rot.classList.toggle('vilar', vila); if (vila) { this.t1 = 0; if (s.pa && ratt && !m && performance.now() - this.t0 > 20000) { stat('guide_fast_' + s.id); this.vidare(); } return; }
+    rot.classList.toggle('vilar', vila); document.body.classList.toggle('guidad', !vila && !s.pa); if (vila) { this.t1 = 0; if (s.pa && ratt && !m && performance.now() - this.t0 > 20000) { stat('guide_fast_' + s.id); this.vidare(); } return; }
     if (!rot.firstChild) this.rita(); this.t1 ||= performance.now(); const b = rot.querySelector('.bubbla'), H = innerHeight;
-    if (!s.pa) { b.style.top = Math.max(118, H * .16) + 'px'; if (performance.now() - this.t1 > 14000) this.vidare(); return; }
+    if (!s.pa) { b.style.top = 'calc(var(--t) + 64px)'; if (performance.now() - this.t1 > 14000) this.vidare(); return; }
     const r = this.r = m.getBoundingClientRect(), h = rot.querySelector('.hal'), p = rot.querySelector('.pekh'); Object.assign(h.style, { left: r.left - 5 + 'px', top: r.top - 5 + 'px', width: r.width + 10 + 'px', height: r.height + 11 + 'px' }); h.classList.toggle('stark', performance.now() - this.t1 > 8000); const over = r.top > H * .45; Object.assign(p.style, { left: Math.min(innerWidth - 60, Math.max(4, r.left + r.width / 2 - 24)) + 'px', top: over ? r.top - 66 + 'px' : r.bottom + 10 + 'px', rotate: over ? '180deg' : '0deg' }); b.style.top = over ? Math.max(66, r.top - 82 - b.offsetHeight) + 'px' : r.bottom + 82 + 'px';
   }
   // släpper guiden igenom trycket?
   sparr(b) { if (!this.igang || rot.classList.contains('vilar') || !this.steg.pa || !rot.firstChild || b.dataset.a === 'hoppa') return false; if (b.closest(this.steg.pa)) return false; this.fel(); return true; }
-  slut(hoppad) { if (!this.igang) return; this.igang = false; rot.innerHTML = ''; rot.classList.remove('vilar'); minne.spara('guide', -1); stat(hoppad ? 'guide_hoppad' : 'intro_klar', { steg: this.i + 1 }); this.sp.guideSlut(hoppad); }
+  slut(hoppad) { if (!this.igang) return; this.igang = false; document.body.classList.remove('guidad'); rot.innerHTML = ''; rot.classList.remove('vilar'); minne.spara('guide', -1); stat(hoppad ? 'guide_hoppad' : 'intro_klar', { steg: this.i + 1 }); this.sp.guideSlut(hoppad); }
 }

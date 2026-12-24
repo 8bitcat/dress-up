@@ -30,7 +30,7 @@ export function husdockaKlar(temaId, smak, slump, niva = 10) {
   const f = () => (slump() < .35 + smak * .6 ? t.farg[Math.floor(slump() * t.farg.length)] : Math.floor(slump() * 12)), a = f(); let b = f(); for (let i = 0; i < 4 && b === a; i++) b = f();
   const ta = (p, w) => { const g = bast(p, w); if (g) ut[p] = [g.nr, p === 'frisyr' ? [1, 9, 3, 2, 4, 8, 7][Math.floor(slump() * 7)] : slump() < .7 ? a : b, slump() < .7 ? b : a, g.monster === 'slat' && slump() < .25 ? 'prick' : g.monster]; };
   if (slump() < .5) ta('klanning', 1); else { ta('topp', 1); ta(slump() < .55 ? 'kjol' : 'byxa', 1); }
-  for (const [p, w] of [['sko', .97], ['frisyr', 1], ['strumpa', .5], ['jacka', .3], ['hatt', .55], ['glasogon', .2], ['orhange', .4], ['halsband', .45], ['armband', .3], ['ring', .3], ['naglar', .4], ['smink', .5], ['vaska', .4], ['rygg', .2]]) ta(p, w * (.6 + smak * .5));
+  for (const [p, w] of [['sko', .97], ['frisyr', 1], ['strumpa', .5], ['jacka', .3], ['hatt', .55], ['glasogon', .2], ['orhange', .4], ['halsband', .45], ['armband', .3], ['ring', .3], ['naglar', .4], ['smink', .5], ['vaska', .4], ['rygg', .2]]) ta(p, p === 'frisyr' || p === 'sko' ? 1 : w * (.6 + smak * .5));
   if (ut.sko) ut.sko[2] = b; return ut;
 }
 export const HUSDOCKOR = ['Tilda', 'Mimmi', 'Otto', 'Vera', 'Nils', 'Pim', 'Dagny', 'Sixten', 'Lova', 'Bosse', 'Ester', 'Folke'];
@@ -64,7 +64,7 @@ export class Visning {
   }
   husroster(x) { const p = this.poangFor(x).summa; for (const h of this.d) if (h.hus && h !== x) (this.roster[x.id] ||= {})[h.id] = knapparAv(p, (this.slump() - .5) * 1.3 + (this.forsta && !x.hus ? .5 : 0)); }
   poangFor(x) { return poang(x.kladsel, this.tema, this.vrid, x.par ? this.hitta(x.par)?.kladsel : null); }
-  rakna() { const l = this.d.map((x) => { const r = Object.values(this.roster[x.id] || {}), sn = r.length ? r.reduce((a, b) => a + b, 0) / r.length : 1; return { id: x.id, namn: x.namn, hus: !!x.hus, knappar: r.reduce((a, b) => a + b, 0), snitt: sn, poang: this.poangFor(x).summa }; });
+  rakna() { const l = this.d.map((x) => { const r = Object.values(this.roster[x.id] || {}), sn = r.length ? r.reduce((a, b) => a + b, 0) / r.length : 1; return { id: x.id, namn: x.namn, hus: !!x.hus, knappar: Math.round(sn * (this.d.length - 1)), snitt: sn, poang: this.poangFor(x).summa }; });
     if (this.vrid === 'duo') for (const y of l) { const p = l.find((z) => z.id === this.hitta(y.id).par); y.lag = p ? (y.snitt + p.snitt) / 2 : y.snitt; }
     l.sort((a, b) => (b.lag ?? b.snitt) - (a.lag ?? a.snitt) || b.poang - a.poang); return l.map((x, i) => ({ ...x, plats: this.vrid === 'duo' ? i >> 1 : i })); }
 }
