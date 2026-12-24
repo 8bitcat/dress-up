@@ -11,3 +11,4 @@ app/www/
 server/dist/
 server/data/
 app/store/skarmbilder/
+tools/out/

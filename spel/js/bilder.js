@@ -3,6 +3,7 @@ import { T } from './form.js';
 import { Docka, PALETT } from './docka.js';
 import { ALLA, AV, PER } from './plagg.js';
 import { MONSTERNR, ritaMonster } from './tyg.js';
+import { Scen } from './scen.js';
 const S = 132; let r = null, sc, cam; const minne = {}, ko = [];
 function start() { r = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setSize(S, S, false); r.setClearColor(0, 0); sc = new T.Scene(); sc.add(new T.HemisphereLight('#fff6ea', '#c9a6a6', 2.6)); const l = new T.DirectionalLight('#fff3dc', 2); l.position.set(-2, 4, 5); sc.add(l); cam = new T.PerspectiveCamera(20, 1, .1, 60); }
 // vart kameran tittar när lådan inte räcker: ansiktet, handen
@@ -16,8 +17,16 @@ function rita(v, plats, cv) {
 }
 // → canvas som fylls i strax. genast = rita nu
 export function plaggBild(v, genast = false) { const g = ALLA[v[0]], k = v.join('|'); let c = minne[k]; if (!c) { c = minne[k] = document.createElement('canvas'); c.width = c.height = S; c.nar = []; if (genast) rita(v, g.plats, c); else ko.push([v, g.plats, c]); } else if (genast && !c.klar) { const i = ko.findIndex((x) => x[2] === c); if (i >= 0) ko.splice(i, 1); rita(v, g.plats, c); } return c; }
+// scenerna och poserna i listan: små bilder ur spelets egen värld
+const POSKLADER = { klanning: 'swingklanning', frisyr: 'bob', sko: 'pump' };
+function ritaExtra(slag, id, cv) {
+  if (!r) start(); if (slag === 'scen') { const s = new Scen(id), S2 = new T.Scene(), M = s.miljo; S2.background = new T.Color(M[0]); S2.add(s.rot, new T.HemisphereLight(M[1], M[2], 2.1)); const l = new T.DirectionalLight(M[3], 1.7); l.position.set(-6, 13, 9); S2.add(l); const k = new T.PerspectiveCamera(34, 1, .1, 90); k.position.set(0, 5.2, 13.5); k.lookAt(0, 3.1, -6); r.render(S2, k); s.slapp(); }
+  else { const kl = Object.fromEntries(Object.entries(POSKLADER).filter(([, n]) => AV[n]).map(([p, n]) => [p, standard(AV[n])])), d = new Docka({ hud: 2, ansikte: 0 }, kl); d.minen('glad'); d.blinkT = 1e9; d.fas = 0; for (let i = 0; i < 30; i++) d.rora(.06, 1, { pose: id, posT: 1 }); d.rot.rotation.y = ['snurr', 'balett', 'flygel'].includes(id) ? .5 : 0; sc.add(d.rot); d.rot.updateMatrixWorld(true); cam.fov = 17.5; cam.position.set(0, 2.2, 12); cam.lookAt(0, 1.78, 0); cam.updateProjectionMatrix(); r.render(sc, cam); sc.remove(d.rot); d.slapp(); }
+  const c = cv.getContext('2d'); c.clearRect(0, 0, S, S); c.drawImage(r.domElement, 0, 0); cv.klar = true; cv.nar?.forEach((f) => f());
+}
+export function extraEl(slag, id) { const k = slag + ':' + id; let c = minne[k]; if (!c) { c = minne[k] = document.createElement('canvas'); c.width = c.height = S; c.nar = []; ko.push([null, null, c, slag, id]); } const e = document.createElement('canvas'); e.width = e.height = S; e.className = 'pb xb ' + slag; const f = () => e.getContext('2d').drawImage(c, 0, 0); if (c.klar) f(); else c.nar.push(f); return e; }
 export const standard = (g) => [g.nr, g.c1, g.c2, g.monster];
-export function bildSteg() { const t = performance.now(); while (ko.length && performance.now() - t < 5) { const [v, p, c] = ko.shift(); rita(v, p, c); } return ko.length; }
+export function bildSteg() { const t = performance.now(); while (ko.length && performance.now() - t < 5) { const [v, p, c, slag, id] = ko.shift(); if (slag) ritaExtra(slag, id, c); else rita(v, p, c); } return ko.length; }
 // ett element i DOM som visar bilden (samma canvas kan synas på flera ställen, så varje element får sin egen)
 export function bildEl(v, cls = '') { const k = plaggBild(v), e = document.createElement('canvas'); e.width = e.height = S; e.className = 'pb ' + cls; const f = () => e.getContext('2d').drawImage(k, 0, 0); if (k.klar) f(); else k.nar.push(f); return e; }
 const FORE = { topp: 'randtroja', klanning: 'swingklanning', jacka: 'jeansjacka', kjol: 'veckkjol', byxa: 'jeans', strumpa: 'randstrumpa', sko: 'sneakers', frisyr: 'bob', smink: 'rosa', halsband: 'hjarthange', orhange: 'ringar', armband: 'bangles', ring: 'sten', naglar: 'langnagel', hatt: 'basker', glasogon: 'hjartglas', vaska: 'handvaska', rygg: 'fevingar' };

@@ -6,20 +6,24 @@ const C = new T.Color(), farg = (h) => { C.set(h).convertSRGBToLinear?.(); retur
 export const rgb = (h) => (minne[h] ||= (() => { const c = new T.Color(h); return [c.r, c.g, c.b]; })());
 const lerp = (a, b, t) => a + (b - a) * t;
 export class Bygg {
-  constructor() { this.p = []; this.u = []; this.a = []; this.b = []; this.m = []; this.f1 = rgb('#ffffff'); this.f2 = this.f1; this.mo = 0; this.gl = 0; this.tat = 5; this.M = null; }
+  constructor() { this.p = []; this.n = []; this.u = []; this.a = []; this.b = []; this.m = []; this.f1 = rgb('#ffffff'); this.f2 = this.f1; this.mo = 0; this.gl = 0; this.tat = 5; this.M = null; }
   // pennan: färg 1, färg 2, mönster, glans (0 matt, 1 lyser), rutor per längdenhet
   penna(f1, f2 = f1, mo = 'slat', gl = 0, tat = 5) { this.f1 = typeof f1 === 'string' ? rgb(f1) : f1; this.f2 = typeof f2 === 'string' ? rgb(f2) : f2; this.mo = MONSTERNR[mo] ?? 0; this.gl = gl; this.tat = tat; return this; }
   flytta(x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) { this.M = new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), Array.isArray(s) ? new T.Vector3(...s) : new T.Vector3(s, s, s)); return this; }
   hem() { this.M = null; return this; }
   horn(x, y, z, u, v, nt = 1) { if (this.M) { const w = V1.set(x, y, z).applyMatrix4(this.M); x = w.x; y = w.y; z = w.z; } this.p.push(x, y, z); this.u.push(u, v); const n = nt; this.a.push(this.f1[0] * n, this.f1[1] * n, this.f1[2] * n); this.b.push(this.f2[0] * n, this.f2[1] * n, this.f2[2] * n); this.m.push(this.mo, this.gl); }
-  tri(a, b, c, n) { for (const h of [a, b, c]) this.horn(h[0], h[1], h[2], (h[3] ?? h[0]) * this.tat, (h[4] ?? h[1]) * this.tat, h[5] ?? n); return this; }
+  tri(a, b, c, n) { for (const h of [a, b, c]) this.horn(h[0], h[1], h[2], (h[3] ?? h[0]) * this.tat, (h[4] ?? h[1]) * this.tat, h[5] ?? n); const P = this.p, i = P.length - 9, q = kryss(P[i + 3] - P[i], P[i + 4] - P[i + 1], P[i + 5] - P[i + 2], P[i + 6] - P[i], P[i + 7] - P[i + 1], P[i + 8] - P[i + 2]); this.n.push(...q, ...q, ...q); return this; }
   fyr(a, b, c, d, n) { this.tri(a, b, c, n); this.tri(a, c, d, n); }
   // en böjd yta: f(u, v) → [x, y, z] med u och v 0–1. UV följer den verkliga längden så att mönstret inte sträcks. ton(u, v) mörknar i veck.
   yta(nu, nv, f, { ton = null, runt = null, baksida = 0 } = {}) {
     const g = []; for (let j = 0; j <= nv; j++) { const r = []; for (let i = 0; i <= nu; i++) { const q = f(i / nu, j / nv); r.push([q[0], q[1], q[2], 0, 0, ton ? ton(i / nu, j / nv) : 1]); } g.push(r); }
     let omk = runt; if (omk == null) { omk = 0; const r = g[Math.floor(nv / 2)]; for (let i = 1; i <= nu; i++) omk += Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1], r[i][2] - r[i - 1][2]); } omk = Math.max(1, Math.round(omk * this.tat)) / this.tat;
     let v = 0; for (let j = 0; j <= nv; j++) { if (j) { const k = Math.floor(nu / 4); v += Math.hypot(...[0, 1, 2].map((x) => g[j][k][x] - g[j - 1][k][x])); } for (let i = 0; i <= nu; i++) { g[j][i][3] = i / nu * omk; g[j][i][4] = -v; } }
-    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = g[j][i], b = g[j + 1][i], c = g[j + 1][i + 1], d = g[j][i + 1]; this.fyr(a, b, c, d); if (baksida) { const m = (h) => [...h.slice(0, 5), h[5] * baksida]; this.fyr(m(d), m(c), m(b), m(a)); } }
+    // mjuka normaler: varje hörn får medelvärdet av grannrutorna, men skarpa kanter (kjolfållar, spolar, tallrikar) förblir skarpa
+    const M = this.M, W = g.map((r) => r.map((q) => { if (!M) return q; const w = V1.set(q[0], q[1], q[2]).applyMatrix4(M); return [w.x, w.y, w.z]; })), N = [], lika = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 1e-4, mi = W[Math.floor(nv / 2)], sluten = lika(mi[0], mi[nu]), stangd = nv > 2 && lika(W[0][0], W[nv][0]) && lika(W[0][1], W[nv][1]) && !lika(W[0][0], W[0][1]);
+    for (let j = 0; j < nv; j++) { N.push([]); for (let i = 0; i < nu; i++) { const a = W[j][i], b = W[j + 1][i], c = W[j + 1][i + 1], d = W[j][i + 1]; N[j].push(kryss(c[0] - a[0], c[1] - a[1], c[2] - a[2], d[0] - b[0], d[1] - b[1], d[2] - b[2], 1)); } }
+    const mjuk = (cj, ci, dj, di) => { const e = N[cj][ci], le = Math.hypot(...e) || 1, s = [0, 0, 0]; for (const j0 of [cj, cj + dj]) for (const i0 of [ci, ci + di]) { let j = j0, i = i0; if (j < 0 || j >= nv) { if (!stangd) continue; j = (j + nv) % nv; } if (i < 0 || i >= nu) { if (!sluten) continue; i = (i + nu) % nu; } const q = N[j][i], l = Math.hypot(...q); if (l < 1e-9 || (e[0] * q[0] + e[1] * q[1] + e[2] * q[2]) / l / le < .5) continue; s[0] += q[0]; s[1] += q[1]; s[2] += q[2]; } const l = Math.hypot(...s) || 1; return [s[0] / l, s[1] / l, s[2] / l]; };
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = g[j][i], b = g[j + 1][i], c = g[j + 1][i + 1], d = g[j][i + 1], na = mjuk(j, i, -1, -1), nb = mjuk(j, i, 1, -1), nc = mjuk(j, i, 1, 1), nd = mjuk(j, i, -1, 1), norm = (l, t = 1) => { const k = this.n.length - 18; l.forEach((q, x) => { for (let y = 0; y < 3; y++) this.n[k + x * 3 + y] = q[y] * t; }); }; this.fyr(a, b, c, d); norm([na, nb, nc, na, nc, nd]); if (baksida) { const m = (h) => [...h.slice(0, 5), h[5] * baksida]; this.fyr(m(d), m(c), m(b), m(a)); norm([nd, nc, nb, nd, nb, na], -1); } }
     return this;
   }
   // ringar runt y-axeln: [[y, rx, rz, cx, cz] …] uppifrån och ner
@@ -32,10 +36,10 @@ export class Bygg {
   // platt figur med tjocklek ur en kontur [[x, y] …] moturs
   skiva(kontur, dj, x = 0, y = 0, z = 0) { const n = kontur.length; let cx = 0, cy = 0; for (const q of kontur) { cx += q[0] / n; cy += q[1] / n; } for (let i = 0; i < n; i++) { const a = kontur[i], b = kontur[(i + 1) % n], f = dj / 2; this.tri([a[0] + x, a[1] + y, z + f], [b[0] + x, b[1] + y, z + f], [cx + x, cy + y, z + f]); this.tri([b[0] + x, b[1] + y, z - f], [a[0] + x, a[1] + y, z - f], [cx + x, cy + y, z - f]); this.fyr([a[0] + x, a[1] + y, z - f], [b[0] + x, b[1] + y, z - f], [b[0] + x, b[1] + y, z + f], [a[0] + x, a[1] + y, z + f], .82); } return this; }
   tom() { return !this.p.length; }
-  geo() { const g = new T.BufferGeometry(), F = (n, a, k) => g.setAttribute(n, new T.BufferAttribute(new Float32Array(a), k)); F('position', this.p, 3); F('uv', this.u, 2); F('fa', this.a, 3); F('fb', this.b, 3); F('mg', this.m, 2); g.computeVertexNormals(); return g; }
+  geo() { const g = new T.BufferGeometry(), F = (n, a, k) => g.setAttribute(n, new T.BufferAttribute(new Float32Array(a), k)); F('position', this.p, 3); F('normal', this.n, 3); F('uv', this.u, 2); F('fa', this.a, 3); F('fb', this.b, 3); F('mg', this.m, 2); return g; }
   mesh(skugga = true) { const m = new T.Mesh(this.geo(), material()); m.castShadow = skugga; m.receiveShadow = true; return m; }
 }
-const V1 = new T.Vector3();
+const V1 = new T.Vector3(), kryss = (ax, ay, az, bx, by, bz, ra) => { const x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, l = ra ? 1 : Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
 export const kontur = {
   hjarta: (s) => [[0, -.9], [.55, -.35], [.95, .15], [.9, .6], [.5, .85], [0, .5], [-.5, .85], [-.9, .6], [-.95, .15], [-.55, -.35]].map((q) => [q[0] * s, q[1] * s]),
   stjarna: (s, n = 5, inre = .45) => Array.from({ length: n * 2 }, (_, i) => { const t = Math.PI / 2 + i * Math.PI / n, r = i % 2 ? inre : 1; return [Math.cos(t) * r * s, Math.sin(t) * r * s]; }),
