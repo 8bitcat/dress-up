@@ -12,3 +12,5 @@ server/dist/
 server/data/
 app/store/skarmbilder/
 tools/out/
+server/data-prov/
+server/.provdata/

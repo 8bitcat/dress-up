@@ -1,0 +1,2 @@
+// Starttid utan profilering, tre gånger: node tools/startjmf.cjs
+const { starta } = require('./pw.cjs'); (async () => { const S = await starta({ dpr: 2 }), ut = []; for (let i = 0; i < 3; i++) { const p = await S.ny(); await p.goto(S.bas + 'index.html?ensam&nivaprov=1'); await p.waitForFunction(() => window.spel?.v?.dockor.size && spel.v.t > 0, null, { timeout: 40000 }); ut.push(await p.evaluate(() => Math.round(performance.now()))); await p.context().close(); } console.log(ut.join(' ')); await S.slut(); })();
