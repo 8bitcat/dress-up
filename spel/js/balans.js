@@ -27,5 +27,6 @@ export const GAVA = [40, 55, 70, 90, 'plagg', 120, 250];   // sju kort, ett per 
 export const STREAK = { perDag: 0.05, tak: 0.3 };
 export const UPPDRAG = { antal: 3, knappar: 45, alla: 60 };
 export const STAMPEL = { sasong: 2, ovrigt: 1, plagg: [3, 7, 12, 18, 25, 33, 42, 52] };   // stämplar per visning och hur många som ger säsongens åtta plagg
+export const INRED = [120, 220, 340, 480, 640, 800];          // möblerna i det egna rummet, billigast först. Första tapeten, golvet och sängen är gratis
 export const KOLL_BEL = 150;                                // knappar när en kollektion är komplett
 export const LIGA = { platser: 20, bel: [400, 250, 150, 80, 80, 40, 40, 40, 40, 40] };

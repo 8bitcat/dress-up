@@ -4,6 +4,7 @@ import { Docka, PALETT } from './docka.js';
 import { ALLA, AV, PER } from './plagg.js';
 import { RUTA as TR, ritaMonster } from './tyg.js';
 import { Scen } from './scen.js';
+import { mobel } from './mobler.js';
 const S = 132; let r = null, sc, cam; const minne = {}, ko = [];
 function start() { r = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setSize(S, S, false); r.setClearColor(0, 0); r.toneMapping = T.NeutralToneMapping; sc = new T.Scene(); sc.environment = omgivning(r); sc.environmentIntensity = .6; sc.add(new T.HemisphereLight('#fff6ea', '#c9a6a6', 2.6)); const l = new T.DirectionalLight('#fff3dc', 2); l.position.set(-2, 4, 5); sc.add(l); cam = new T.PerspectiveCamera(20, 1, .1, 60); }
 // vart kameran tittar när lådan inte räcker: ansiktet, handen
@@ -20,7 +21,8 @@ export function plaggBild(v, genast = false) { const g = ALLA[v[0]], k = v.join(
 // scenerna och poserna i listan: små bilder ur spelets egen värld
 const POSKLADER = { klanning: 'swingklanning', frisyr: 'bob', sko: 'pump' };
 function ritaExtra(slag, id, cv) {
-  if (!r) start(); if (slag === 'scen') { const s = new Scen(id), S2 = new T.Scene(), M = s.miljo; S2.background = new T.Color(M[0]); S2.add(s.rot, new T.HemisphereLight(M[1], M[2], 2.1)); const l = new T.DirectionalLight(M[3], 1.7); l.position.set(-6, 13, 9); S2.add(l); const k = new T.PerspectiveCamera(34, 1, .1, 90); k.position.set(0, 5.2, 13.5); k.lookAt(0, 3.1, -6); r.render(S2, k); s.slapp(); }
+  if (!r) start(); if (slag === 'inr') { const [s, i] = id.split('.'), m = mobel(s, +i), yt = s === 'tapet' || s === 'golv'; m.rotation.set(s === 'matta' ? .5 : 0, yt || s === 'tavla' ? 0 : -.35, 0); sc.add(m); m.updateMatrixWorld(true); const b = new T.Box3().setFromObject(m, true), c = b.getCenter(new T.Vector3()), e = b.getSize(new T.Vector3()), q = Math.max(e.x, e.y) * (yt ? 1.02 : 1.16), D = q / 2 / Math.tan(9 * Math.PI / 180) + e.z / 2; cam.fov = 18; cam.position.set(c.x, c.y + (yt ? 0 : D * .2), c.z + D); cam.lookAt(c); cam.updateProjectionMatrix(); r.render(sc, cam); sc.remove(m); m.geometry.dispose(); }
+  else if (slag === 'scen') { const s = new Scen(id), S2 = new T.Scene(), M = s.miljo; S2.background = new T.Color(M[0]); S2.add(s.rot, new T.HemisphereLight(M[1], M[2], 2.1)); const l = new T.DirectionalLight(M[3], 1.7); l.position.set(-6, 13, 9); S2.add(l); const k = new T.PerspectiveCamera(34, 1, .1, 90); k.position.set(0, 5.2, 13.5); k.lookAt(0, 3.1, -6); r.render(S2, k); s.slapp(); }
   else { const kl = Object.fromEntries(Object.entries(POSKLADER).filter(([, n]) => AV[n]).map(([p, n]) => [p, standard(AV[n])])), d = new Docka({ hud: 2, ansikte: 0 }, kl); d.minen('glad'); d.blinkT = 1e9; d.fas = 0; for (let i = 0; i < 30; i++) d.rora(.06, 1, { pose: id, posT: 1 }); d.rot.rotation.y = ['snurr', 'balett', 'flygel'].includes(id) ? .5 : 0; sc.add(d.rot); d.rot.updateMatrixWorld(true); cam.fov = 17.5; cam.position.set(0, 2.2, 12); cam.lookAt(0, 1.78, 0); cam.updateProjectionMatrix(); r.render(sc, cam); sc.remove(d.rot); d.slapp(); }
   const c = cv.getContext('2d'); c.clearRect(0, 0, S, S); c.drawImage(r.domElement, 0, 0); cv.klar = true; cv.nar?.forEach((f) => f());
 }

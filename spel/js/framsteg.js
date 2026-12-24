@@ -1,6 +1,7 @@
 // Spelarens framsteg: sparfil, nivåer, knappar, köp, gåvor, uppdrag, liga. Ingen skärm här, så att balansagenten kan köra samma kod.
-import { BEL, fakt, xpFor, MAXNIVA, prisVid, RUM, LAGEN, SCENER, POSER, MONSTER, FARGER, KOP, MOSS, GAVA, STREAK, UPPDRAG, KOLL_BEL, LIGA, STAMPEL } from './balans.js';
+import { BEL, fakt, xpFor, MAXNIVA, prisVid, RUM, LAGEN, SCENER, POSER, MONSTER, FARGER, KOP, MOSS, GAVA, STREAK, UPPDRAG, KOLL_BEL, LIGA, STAMPEL, INRED } from './balans.js';
 import { ALLA, AV, PER, PLATS, KOLLEKTIONER, KOPKOLL, SASPLAGG } from './plagg.js';
+import { SORTER, ANTAL } from './inredning.js';
 import { dagNr, sasongNu } from './teman.js';
 const NYCKEL = 'dhr.spar';
 const ny = () => ({ v: 1, knappar: 0, niva: 1, xp: 0, ags: {}, poser: ['nigning', 'hand', 'snurr'], scener: ['koksbordet'], monster: ['slat'], farger: ['grund'], kladsel: {}, sparade: [], utseende: { hud: 2, ansikte: 0, kropp: 0 }, namn: null, visningar: 0, vinster: 0, pallar: 0, bast: 0, plaggPa: 0, pass: 0, start: null, senast: 0, dagar: 0, streak: 0, streakDag: 0, frys: 1, gava: { nr: 0, dag: 0 }, dagens: { dag: 0, poang: 0 }, upp: { dag: 0, lista: [], tagen: 0 }, liga: { vecka: 0, p: 0 }, koll: [], bokford: [], agt: [], guide: 0, sedda: {}, nya: [], ljud: 1, musik: 1, notis: null, erbj: {}, pose: 'nigning', senasteTeman: [], likes: 0, lanat: {} });
@@ -23,10 +24,17 @@ const EXTRA = { pose: [POSER, 'poser', 'pose'], scen: [SCENER, 'scener', 'scen']
 export const extraLista = (slag) => EXTRA[slag][0].map(([id, niva]) => ({ id, slag, niva, pris: prisVid(niva, slag), agd: S[EXTRA[slag][1]].includes(id), last: niva > S.niva }));
 export function kopExtra(slag, id) { const x = extraLista(slag).find((e) => e.id === id); if (!x || x.agd || x.last || S.knappar < x.pris) return 0; S.knappar -= x.pris; S[EXTRA[slag][1]].push(id); spara(); return x.pris; }
 export function kopPlagg(g) { if (lagePlagg(g) !== 'ok') return 0; S.knappar -= g.pris; S.ags[g.id] = 1; kollaKoll(); spara(); return g.pris; }
+// det egna rummet: v = vad som står var (−1 tomt), ags = köpta möbler «sort.nr»
+const FAST = ['tapet', 'golv', 'sang'];
+export const rummet = () => (S.rum ||= { v: SORTER.map((s) => (FAST.includes(s) ? 0 : -1)), ags: {} });
+export const inrLista = (s) => { const R = rummet(), j = SORTER.indexOf(s), f = FAST.includes(s); return Array.from({ length: ANTAL[s] }, (_, i) => ({ i, pris: f ? (i ? INRED[i - 1] : 0) : INRED[i], agd: (f && !i) || R.ags[s + '.' + i] === 1, vald: R.v[j] === i })); };
+export function valjInr(s, i) { const R = rummet(), j = SORTER.indexOf(s); if (i < 0 && FAST.includes(s)) return false; R.v[j] = i; spara(); return true; }
+export function kopInr(s, i) { const x = inrLista(s)[i]; if (!x || x.agd || S.knappar < x.pris) return 0; S.knappar -= x.pris; const R = rummet(); R.ags[s + '.' + i] = 1; R.v[SORTER.indexOf(s)] = i; spara(); return x.pris; }
+export const inrGiltig = (s, i) => (Number.isInteger(i) && i >= 0 && i < ANTAL[s] ? i : FAST.includes(s) ? 0 : -1);
 export const klarKoll = () => Object.entries(KOLLEKTIONER).filter(([k, l]) => !S.koll.includes(k) && l.every((id) => ager(AV[id]))).map((x) => x[0]);
 let nyKoll = []; function kollaKoll() { for (const k of klarKoll()) { S.koll.push(k); S.knappar += Math.round(KOLL_BEL * fakt(S.niva)); nyKoll.push(k); } }
 export const hamtaNyKoll = () => nyKoll.splice(0);
-export const kopbara = () => [...ALLA.filter((g) => ['ok', 'dyr'].includes(lagePlagg(g))).map((g) => ({ pris: g.pris, kop: () => kopPlagg(g), namn: g.id, g })), ...Object.keys(EXTRA).flatMap((s) => extraLista(s).filter((x) => !x.agd && !x.last).map((x) => ({ pris: x.pris, kop: () => kopExtra(s, x.id), namn: s + ':' + x.id, slag: s })))];
+export const kopbara = () => [...ALLA.filter((g) => ['ok', 'dyr'].includes(lagePlagg(g))).map((g) => ({ pris: g.pris, kop: () => kopPlagg(g), namn: g.id, g })), ...Object.keys(EXTRA).flatMap((s) => extraLista(s).filter((x) => !x.agd && !x.last).map((x) => ({ pris: x.pris, kop: () => kopExtra(s, x.id), namn: s + ':' + x.id, slag: s }))), ...SORTER.flatMap((s) => inrLista(s).filter((x) => !x.agd).map((x) => ({ pris: x.pris, kop: () => kopInr(s, x.i), namn: 'inr:' + s + x.i, slag: 'inr' })))];
 export const allt = () => S.niva >= MAXNIVA && ALLA.every((g) => g.koll || ager(g)) && Object.keys(EXTRA).every((s) => extraLista(s).every((x) => x.agd));
 export const andel = () => { const l = ALLA.filter((g) => !g.koll); return [l.filter(ager).length, l.length]; };
 // --- belöningar
