@@ -55,3 +55,9 @@ Rekommenderade val utan att fråga (uppdraget 2026-12-24, start-1798115513996).
 - p4 två nya kollektioner, Skogsdrottningen och Solparaden, 2,99 dollar styck som de andra. De är skapade i App Store Connect på 15 språk och skickas in med 1.0.1. Texten för «Allt i dockhuset» i App Store Connect ändras då från 3 till 5 kollektioner; den rörs inte medan den granskas.
 - Integritetstexten säger på engelska och svenska att klädslar, dagens lista och rummet ligger på servern.
 - Servern med klädslar, dagens lista och rum är provad lokalt men INTE driftsatt: `bash tools/server-deploy.sh`. Tills dess fungerar spelet som förut, men dagens lista och kompisrummen säger att kontakt saknas.
+
+## 24 dec sent – kvar av rapporten
+- p1 är klar: guldtyget och guldknappen vid namnet finns i bygge 4. Priset är oförändrat.
+- p5 är förberedd: nya butiksbilder på 15 språk (bild 4 visar det egna rummet i stället för «sex rum»), 303 plagg, ny «Nytt i versionen» och «5 kollektioner» i texterna. Allt är lokalt; inget i App Store Connect är ändrat, eftersom 1.0 granskas.
+- p6 väntar på 1.0.1, eftersom säsongen inte finns i 1.0. Planen ligger i `asc/HANDELSE.md`.
+- Ordning när 1.0 är godkänd: `node asc/asc-ny-version.mjs 1.0.1`, bygg 1.0.1, texter och bilder (`asc-app.mjs`), köpen skog och sol i samma inskick, sedan bildtestet och händelsen.

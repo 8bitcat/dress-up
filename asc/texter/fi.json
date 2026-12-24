@@ -2,14 +2,14 @@
  "namn": "Dollhouse Runway: Dress Up",
  "undertitel": "Muotinäytös kavereiden kanssa",
  "sokord": "pukeutuminen,vaatteet,kampaus,kynnet,vaatekaappi,stylisti,malli,nukke,mekko,meikki,teema,tyyli",
- "reklamtext": "Kello lyö keskiyön, ja nuket heräävät. Lue teema, juokse huoneiden läpi, valitse asu ja astu catwalkille!",
- "beskrivning": "Kun kello lyö keskiyön, vanhan nukkekodin nuket heräävät ja pitävät muotinäytöksen. Sinä olet yksi niistä.\n\nJokaisella näytöksellä on teema ja kello. Juokse huoneiden läpi, poimi hyllyiltä vaatteet, kampaus, kengät ja korut ja ole valmis ennen kuin aika loppuu. Sitten kaikki kävelevät catwalkilla, poseeraavat ja äänestävät toistensa asuja.\n\nVAATEKAAPPI\n• 263 vaatetta ja asustetta 18 paikkaan: mekkoja, hameita, housuja, kampauksia, kynsiä, kaulakoruja, sormuksia, laukkuja, siipiä ja hattuja\n• Vaihda värejä ja kuvioita, ja pidä teekuppia hattuna, jos haluat\n• Tallenna parhaat asusi\n\nNÄYTÖKSET\n• 48 teemaa ja päivän teema, joka on kaikille sama\n• Kuusi catwalkia keittiönpöydästä kuutamoiselle katolle\n• Pelatessa avautuu uudenlaisia näytöksiä, kuten kaksi väriä, vaihto ja duo\n\nYHDESSÄ\n• Jopa kuusi pelaajaa samassa nukkekodissa reaaliajassa\n• Avaa oma huone ja kutsu kavereita koodilla tai liity pikapeliin\n• Ei chattia, vain vaatteita, poseerauksia ja ääniä\n• Jos pelaat yksin, talon nuket tulevat mukaan, myös ilman nettiä\n\nUusia vaatteita avautuu, kun osallistut näytöksiin. Ei mainoksia eikä yllätyslaatikoita. Joitakin mallistoja voi ostaa.",
- "nytt": "Kaikkien aikojen ensimmäinen näytös. Tervetuloa nukkekotiin!",
+ "reklamtext": "Kello lyö keskiyön, ja nuket heräävät. Lue teema, juokse salin läpi, valitse asu ja astu catwalkille!",
+ "beskrivning": "Kun kello lyö keskiyön, vanhan nukkekodin nuket heräävät ja pitävät muotinäytöksen. Sinä olet yksi niistä.\n\nJokaisella näytöksellä on teema ja kello. Juokse salin läpi, poimi hyllyiltä vaatteet, kampaus, kengät ja korut ja ole valmis ennen kuin aika loppuu. Sitten kaikki kävelevät catwalkilla, poseeraavat ja äänestävät toistensa asuja.\n\nVAATEKAAPPI\n• 303 vaatetta ja asustetta 18 paikkaan: mekkoja, hameita, housuja, kampauksia, kynsiä, kaulakoruja, sormuksia, laukkuja, siipiä ja hattuja\n• Vaihda värejä ja kuvioita, ja pidä teekuppia hattuna, jos haluat\n• Tallenna parhaat asusi\n• Sisusta oma huone 51 huonekalulla ja kurkista kavereiden huoneisiin\n\nNÄYTÖKSET\n• 48 teemaa ja päivän teema, joka on kaikille sama\n• Kuusi catwalkia keittiönpöydästä kuutamoiselle katolle\n• Pelatessa avautuu uudenlaisia näytöksiä, kuten kaksi väriä, vaihto ja duo\n\nYHDESSÄ\n• Jopa kuusi pelaajaa samassa nukkekodissa reaaliajassa\n• Avaa oma huone ja kutsu kavereita koodilla tai liity pikapeliin\n• Ei chattia, vain vaatteita, poseerauksia ja ääniä\n• Jos pelaat yksin, talon nuket tulevat mukaan, myös ilman nettiä\n\nUusia vaatteita avautuu, kun osallistut näytöksiin. Ei mainoksia eikä yllätyslaatikoita. Joitakin mallistoja voi ostaa.",
+ "nytt": "Koko nukkekoti on piirretty uudelleen. Sisusta oma huoneesi, kerää kuukauden leimat ja pidä oma näytös ilman kelloa.",
  "bilder": [
   "Kävele keskiyön catwalkilla!",
-  "Yhdistele 263 vaatetta",
+  "Yhdistele 303 vaatetta",
   "Uusi teema joka näytökseen",
-  "Juokse kuuden huoneen läpi",
+  "Sisusta oma huoneesi",
   "Kaikki äänestävät asuja",
   "Pelatkaa yhdessä reaaliajassa"
  ],
@@ -36,7 +36,7 @@
   ],
   "allt": [
    "Koko nukkekoti",
-   "3 mallistoa, bonus ja 5 000 nappia"
+   "5 mallistoa, bonus ja 5 000 nappia"
   ],
   "skog": [
    "Metsän kuningatar",

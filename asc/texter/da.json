@@ -2,14 +2,14 @@
  "namn": "Dollhouse Runway: Dress Up",
  "undertitel": "Modeshow med venner",
  "sokord": "klæd ud,tøj,frisure,negle,garderobe,stylist,model,dukke,kjole,makeup,tema,stem,catwalk,mode",
- "reklamtext": "Klokken slår midnat, og dukkerne vågner. Læs temaet, løb gennem rummene, vælg dit tøj, og gå ud på catwalken!",
- "beskrivning": "Når klokken slår midnat, vågner dukkerne i det gamle dukkehus og holder modeshow. Du er en af dem.\n\nHvert show har et tema og et ur. Løb gennem rummene, tag tøj, hår, sko og smykker fra hylderne, og bliv klar, før tiden er gået. Så går alle ud på catwalken, poserer og stemmer på hinandens tøj.\n\nGARDEROBEN\n• 263 stykker på 18 pladser: kjoler, nederdele, bukser, frisurer, negle, halskæder, ringe, tasker, vinger og hatte\n• Skift farve og mønster, og brug en tekop som hat, hvis du vil\n• Gem dine bedste outfits\n\nSHOWENE\n• 48 temaer og et dagens tema, der er ens for alle\n• Seks catwalks, fra køkkenbordet til det månelyse tag\n• Nye slags shows åbner, mens du spiller, for eksempel tofarvet, byt og duo\n\nSAMMEN\n• Op til seks spillere i samme dukkehus i realtid\n• Åbn dit eget rum, og inviter venner med en kode, eller hop ind i en hurtig kamp\n• Ingen chat, kun tøj, positurer og stemmer\n• Spiller du alene, er husets dukker med, også uden internet\n\nDu låser nyt tøj op ved at være med i shows. Ingen reklamer og ingen lootbokse. Nogle kollektioner kan købes.",
- "nytt": "Det allerførste show. Velkommen til dukkehuset!",
+ "reklamtext": "Klokken slår midnat, og dukkerne vågner. Læs temaet, løb gennem salen, vælg dit tøj, og gå ud på catwalken!",
+ "beskrivning": "Når klokken slår midnat, vågner dukkerne i det gamle dukkehus og holder modeshow. Du er en af dem.\n\nHvert show har et tema og et ur. Løb gennem salen, tag tøj, hår, sko og smykker fra hylderne, og bliv klar, før tiden er gået. Så går alle ud på catwalken, poserer og stemmer på hinandens tøj.\n\nGARDEROBEN\n• 303 stykker på 18 pladser: kjoler, nederdele, bukser, frisurer, negle, halskæder, ringe, tasker, vinger og hatte\n• Skift farve og mønster, og brug en tekop som hat, hvis du vil\n• Gem dine bedste outfits\n• Indret dit eget værelse med 51 møbler, og kig ind hos dine venner\n\nSHOWENE\n• 48 temaer og et dagens tema, der er ens for alle\n• Seks catwalks, fra køkkenbordet til det månelyse tag\n• Nye slags shows åbner, mens du spiller, for eksempel tofarvet, byt og duo\n\nSAMMEN\n• Op til seks spillere i samme dukkehus i realtid\n• Åbn dit eget rum, og inviter venner med en kode, eller hop ind i en hurtig kamp\n• Ingen chat, kun tøj, positurer og stemmer\n• Spiller du alene, er husets dukker med, også uden internet\n\nDu låser nyt tøj op ved at være med i shows. Ingen reklamer og ingen lootbokse. Nogle kollektioner kan købes.",
+ "nytt": "Hele dukkehuset er tegnet om. Indret dit eget værelse, saml månedens stempler, og hold dit eget modeshow uden ur.",
  "bilder": [
   "Gå på midnattens catwalk!",
-  "Kombiner 263 stykker tøj",
+  "Kombiner 303 stykker tøj",
   "Nyt tema i hvert show",
-  "Løb gennem seks rum",
+  "Indret dit eget værelse",
   "Alle stemmer på tøjet",
   "Spil sammen i realtid"
  ],
@@ -36,7 +36,7 @@
   ],
   "allt": [
    "Hele dukkehuset",
-   "3 kollektioner, bonus og 5.000 knapper"
+   "5 kollektioner, bonus og 5.000 knapper"
   ],
   "skog": [
    "Skovdronningen",

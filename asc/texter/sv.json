@@ -2,14 +2,14 @@
  "namn": "Dollhouse Runway: Dress Up",
  "undertitel": "Modevisning med kompisar",
  "sokord": "klä upp,kläder,frisyr,naglar,garderob,stylist,modell,docka,klänning,smink,tema,rösta,catwalk,flera",
- "reklamtext": "Klockan slår midnatt och dockorna vaknar. Läs temat, spring genom rummen, välj dina kläder och gå ut på catwalken!",
- "beskrivning": "När klockan slår midnatt vaknar dockorna i det gamla dockhuset och håller modevisning. Du är en av dem.\n\nVarje visning har ett tema och en klocka. Spring genom rummen, plocka kläder, hår, skor och smycken från hyllorna och bli klar innan tiden är slut. Sedan går alla ut på catwalken, poserar och röstar på varandras kläder.\n\nGARDEROBEN\n• 263 plagg på 18 platser: klänningar, kjolar, byxor, frisyrer, naglar, halsband, ringar, väskor, vingar och hattar\n• Byt färg och mönster, och ha en tekopp som hatt om du vill\n• Spara dina bästa stilar\n\nVISNINGARNA\n• 48 teman, och ett dagens tema som är lika för alla\n• Sex catwalkar, från köksbordet till det månbelysta taket\n• Nya sorters visningar öppnas medan du spelar, till exempel tvåfärgat, byten och duo\n\nTILLSAMMANS\n• Upp till sex spelare i samma dockhus i realtid\n• Öppna ett eget rum och bjud in kompisar med en kod, eller gå in i en snabbmatch\n• Ingen chatt, bara kläder, poser och röster\n• Spelar du ensam är husets dockor med, även utan internet\n\nDu låser upp nya kläder genom att vara med på visningar. Ingen reklam och inga slumplådor. Några kollektioner går att köpa.",
- "nytt": "Den allra första visningen. Välkommen till dockhuset!",
+ "reklamtext": "Klockan slår midnatt och dockorna vaknar. Läs temat, spring genom salen, välj dina kläder och gå ut på catwalken!",
+ "beskrivning": "När klockan slår midnatt vaknar dockorna i det gamla dockhuset och håller modevisning. Du är en av dem.\n\nVarje visning har ett tema och en klocka. Spring genom salen, plocka kläder, hår, skor och smycken från hyllorna och bli klar innan tiden är slut. Sedan går alla ut på catwalken, poserar och röstar på varandras kläder.\n\nGARDEROBEN\n• 303 plagg på 18 platser: klänningar, kjolar, byxor, frisyrer, naglar, halsband, ringar, väskor, vingar och hattar\n• Byt färg och mönster, och ha en tekopp som hatt om du vill\n• Spara dina bästa stilar\n• Inred ditt eget rum med 51 möbler och titta in hos dina kompisar\n\nVISNINGARNA\n• 48 teman, och ett dagens tema som är lika för alla\n• Sex catwalkar, från köksbordet till det månbelysta taket\n• Nya sorters visningar öppnas medan du spelar, till exempel tvåfärgat, byten och duo\n\nTILLSAMMANS\n• Upp till sex spelare i samma dockhus i realtid\n• Öppna ett eget rum och bjud in kompisar med en kod, eller gå in i en snabbmatch\n• Ingen chatt, bara kläder, poser och röster\n• Spelar du ensam är husets dockor med, även utan internet\n\nDu låser upp nya kläder genom att vara med på visningar. Ingen reklam och inga slumplådor. Några kollektioner går att köpa.",
+ "nytt": "Hela dockhuset är ritat på nytt. Inred ditt eget rum, samla månadens stämplar och håll en egen visning utan klocka.",
  "bilder": [
   "Gå på midnattens catwalk!",
-  "Kombinera 263 plagg",
+  "Kombinera 303 plagg",
   "Nytt tema varje visning",
-  "Spring genom sex rum",
+  "Inred ditt eget rum",
   "Alla röstar på kläderna",
   "Spela ihop i realtid"
  ],
@@ -36,7 +36,7 @@
   ],
   "allt": [
    "Allt i dockhuset",
-   "3 kollektioner, bonus och 5 000 knappar"
+   "5 kollektioner, bonus och 5 000 knappar"
   ],
   "skog": [
    "Skogsdrottningen",

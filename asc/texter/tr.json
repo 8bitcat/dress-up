@@ -2,14 +2,14 @@
  "namn": "Dollhouse Runway: Dress Up",
  "undertitel": "Arkadaşlarla moda defilesi",
  "sokord": "giydirme,kıyafet,saç,tırnak,dolap,stilist,model,oyuncak,bebek,elbise,makyaj,tema,oy,podyum,stil",
- "reklamtext": "Saat gece yarısını vurur ve bebekler uyanır. Temayı oku, odalarda koş, kıyafetini seç ve podyuma çık!",
- "beskrivning": "Saat gece yarısını vurduğunda eski bebek evindeki bebekler uyanır ve bir defile düzenler. Sen de onlardan birisin.\n\nHer defilenin bir teması ve bir süresi var. Odalarda koş, raflardan kıyafet, saç, ayakkabı ve takı al, süre bitmeden hazır ol. Sonra herkes podyuma çıkar, poz verir ve birbirinin kıyafetine oy verir.\n\nDOLAP\n• 18 yere takılan 263 parça: elbiseler, etekler, pantolonlar, saçlar, tırnaklar, kolyeler, yüzükler, çantalar, kanatlar ve şapkalar\n• Renkleri ve desenleri değiştir, istersen çay fincanını şapka yap\n• En iyi kombinlerini kaydet\n\nDEFİLELER\n• 48 tema ve herkes için aynı olan günün teması\n• Mutfak masasından ay ışığındaki çatıya altı podyum\n• Oynadıkça yeni defile türleri açılır: iki renk, takas ve ikili\n\nBİRLİKTE\n• Aynı bebek evinde gerçek zamanlı olarak altı oyuncuya kadar\n• Kendi odanı aç ve arkadaşlarını kodla davet et ya da hızlı maça katıl\n• Sohbet yok; yalnızca kıyafetler, pozlar ve oylar\n• Tek başına oynarsan evin bebekleri katılır, internet olmasa bile\n\nDefilelere katılarak yeni kıyafetler açarsın. Reklam yok, şans kutusu yok. Bazı koleksiyonlar satın alınabilir.",
- "nytt": "İlk defile. Bebek evine hoş geldin!",
+ "reklamtext": "Saat gece yarısını vurur ve bebekler uyanır. Temayı oku, salonda koş, kıyafetini seç ve podyuma çık!",
+ "beskrivning": "Saat gece yarısını vurduğunda eski bebek evindeki bebekler uyanır ve bir defile düzenler. Sen de onlardan birisin.\n\nHer defilenin bir teması ve bir süresi var. Salonda koş, raflardan kıyafet, saç, ayakkabı ve takı al, süre bitmeden hazır ol. Sonra herkes podyuma çıkar, poz verir ve birbirinin kıyafetine oy verir.\n\nDOLAP\n• 18 yere takılan 303 parça: elbiseler, etekler, pantolonlar, saçlar, tırnaklar, kolyeler, yüzükler, çantalar, kanatlar ve şapkalar\n• Renkleri ve desenleri değiştir, istersen çay fincanını şapka yap\n• En iyi kombinlerini kaydet\n• Kendi odanı 51 mobilyayla döşe ve arkadaşlarının odasına göz at\n\nDEFİLELER\n• 48 tema ve herkes için aynı olan günün teması\n• Mutfak masasından ay ışığındaki çatıya altı podyum\n• Oynadıkça yeni defile türleri açılır: iki renk, takas ve ikili\n\nBİRLİKTE\n• Aynı bebek evinde gerçek zamanlı olarak altı oyuncuya kadar\n• Kendi odanı aç ve arkadaşlarını kodla davet et ya da hızlı maça katıl\n• Sohbet yok; yalnızca kıyafetler, pozlar ve oylar\n• Tek başına oynarsan evin bebekleri katılır, internet olmasa bile\n\nDefilelere katılarak yeni kıyafetler açarsın. Reklam yok, şans kutusu yok. Bazı koleksiyonlar satın alınabilir.",
+ "nytt": "Bütün bebek evi yeniden çizildi. Kendi odanı döşe, ayın damgalarını topla ve süre olmadan kendi defileni düzenle.",
  "bilder": [
   "Gece yarısı podyuma çık!",
-  "263 parçayı birleştir",
+  "303 parçayı birleştir",
   "Her defilede yeni tema",
-  "Altı odada koş",
+  "Kendi odanı döşe",
   "Herkes oy verir",
   "Gerçek zamanlı birlikte oyna"
  ],
@@ -36,7 +36,7 @@
   ],
   "allt": [
    "Tüm bebek evi",
-   "3 koleksiyon, bonus ve 5.000 düğme"
+   "5 koleksiyon, bonus ve 5.000 düğme"
   ],
   "skog": [
    "Orman Kraliçesi",

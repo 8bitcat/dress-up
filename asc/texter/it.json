@@ -2,14 +2,14 @@
  "namn": "Dollhouse Runway: Dress Up",
  "undertitel": "Sfilata di moda con amici",
  "sokord": "vestire,vestiti,acconciatura,unghie,armadio,stilista,modella,bambola,trucco,tema,voto,passerella",
- "reklamtext": "Scocca la mezzanotte e le bambole si svegliano. Leggi il tema, corri tra le stanze, scegli l’abito e sali in passerella!",
- "beskrivning": "Quando scocca la mezzanotte, le bambole della vecchia casa si svegliano e organizzano una sfilata di moda. Tu sei una di loro.\n\nOgni sfilata ha un tema e un orologio. Corri tra le stanze, prendi vestiti, acconciature, scarpe e gioielli dagli scaffali e preparati prima che scada il tempo. Poi tutti salgono in passerella, si mettono in posa e votano i look degli altri.\n\nIL GUARDAROBA\n• 263 capi in 18 posizioni: abiti, gonne, pantaloni, acconciature, unghie, collane, anelli, borse, ali e cappelli\n• Cambia colori e fantasie, e indossa una tazza da tè come cappello, se ti va\n• Salva i tuoi look migliori\n\nLE SFILATE\n• 48 temi, più un tema del giorno uguale per tutti\n• Sei passerelle, dal tavolo della cucina al tetto al chiaro di luna\n• Giocando si aprono nuovi tipi di sfilata: due colori, scambi e duo\n\nINSIEME\n• Fino a sei persone nella stessa casa delle bambole, in tempo reale\n• Apri la tua stanza e invita gli amici con un codice, oppure entra in una partita veloce\n• Niente chat: solo vestiti, pose e voti\n• Se giochi da solo partecipano le bambole della casa, anche senza internet\n\nSblocchi nuovi vestiti partecipando alle sfilate. Niente pubblicità e niente casse casuali. Alcune collezioni si possono comprare.",
- "nytt": "La primissima sfilata. Ti do il benvenuto nella casa delle bambole!",
+ "reklamtext": "Scocca la mezzanotte e le bambole si svegliano. Leggi il tema, corri nel salone, scegli l’abito e sali in passerella!",
+ "beskrivning": "Quando scocca la mezzanotte, le bambole della vecchia casa si svegliano e organizzano una sfilata di moda. Tu sei una di loro.\n\nOgni sfilata ha un tema e un orologio. Corri nel salone, prendi vestiti, acconciature, scarpe e gioielli dagli scaffali e preparati prima che scada il tempo. Poi tutti salgono in passerella, si mettono in posa e votano i look degli altri.\n\nIL GUARDAROBA\n• 303 capi in 18 posizioni: abiti, gonne, pantaloni, acconciature, unghie, collane, anelli, borse, ali e cappelli\n• Cambia colori e fantasie, e indossa una tazza da tè come cappello, se ti va\n• Salva i tuoi look migliori\n• Arreda la tua stanza con 51 mobili e visita quelle degli amici\n\nLE SFILATE\n• 48 temi, più un tema del giorno uguale per tutti\n• Sei passerelle, dal tavolo della cucina al tetto al chiaro di luna\n• Giocando si aprono nuovi tipi di sfilata: due colori, scambi e duo\n\nINSIEME\n• Fino a sei persone nella stessa casa delle bambole, in tempo reale\n• Apri la tua stanza e invita gli amici con un codice, oppure entra in una partita veloce\n• Niente chat: solo vestiti, pose e voti\n• Se giochi da solo partecipano le bambole della casa, anche senza internet\n\nSblocchi nuovi vestiti partecipando alle sfilate. Niente pubblicità e niente casse casuali. Alcune collezioni si possono comprare.",
+ "nytt": "Tutta la casa delle bambole è stata ridisegnata. Arreda la tua stanza, raccogli i timbri del mese e organizza la tua sfilata senza orologio.",
  "bilder": [
   "Sfila a mezzanotte!",
-  "Combina 263 capi",
+  "Combina 303 capi",
   "Un tema nuovo a ogni sfilata",
-  "Corri in sei stanze",
+  "Arreda la tua stanza",
   "Tutti votano i look",
   "Giocate in tempo reale"
  ],
@@ -36,7 +36,7 @@
   ],
   "allt": [
    "Tutta la casa delle bambole",
-   "3 collezioni, bonus e 5.000 bottoni"
+   "5 collezioni, bonus e 5.000 bottoni"
   ],
   "skog": [
    "Regina del bosco",
