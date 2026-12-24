@@ -12,7 +12,7 @@ import { ljud } from './ljud.js';
 import { stat } from './telefon.js';
 import { VERSION } from './config.js';
 import { FORN, EFTER, namnFor, nyttNamn, giltigtNamn } from './namn.js'; export { namnFor, nyttNamn, giltigtNamn };
-export const el = (id) => document.getElementById(id); const rk = () => [...document.querySelectorAll('.raknare[data-a="butik:raknare"]')].pop(); const S = () => F.S;
+export const el = (id) => document.getElementById(id); const rk = () => [...document.querySelectorAll('[data-rk]')].pop(); const S = () => F.S;
 export const sak = (i) => (i.slag === 'plagg' ? `<div>${pb(standard(AV[i.id]))}</div>` : `<div>${i.slag === 'monster' ? `<i data-ty="${i.id}"></i>` : i.slag === 'farg' ? fargRing(i.id) : (i.slag === 'rum' ? (i.id === 'fargkoket' ? ik('tarrulla') : pb(foreBild({ kladkammaren: 'klanning', kallaren: 'sko', salongen: 'frisyr', skrinet: 'halsband', vinden: 'hatt' }[i.id]))) : ik({ lage: 'tarning', scen: 'stjarna', pose: 'hand' }[i.slag]))}${t({ rum: 'rum.' + i.id, lage: 'lage.' + i.id, scen: 'scen.' + i.id, pose: 'pose.' + i.id, monster: 'nytt.monster', farg: 'nytt.farg' }[i.slag])}</div>`);
 const fargRing = (id) => `<svg viewBox="0 0 40 40" width="50" height="50" style="margin:4px">${FARGER.find((f) => f[0] === id)[1].map((c, i, a) => `<circle cx="${20 + Math.cos(i / a.length * 6.283) * 12}" cy="${20 + Math.sin(i / a.length * 6.283) * 12}" r="7" fill="${c}"/>`).join('')}</svg>`;
 export const pb = (v, cls = '') => `<i data-pb="${v.join('|')}" data-c="${cls}"></i>`;
@@ -25,10 +25,10 @@ export const visnKvar = passKvar;
 export class UI {
   constructor(sp) { this.sp = sp; this.ko = []; this.oppet = null; this.iRuta = null; this.visad = S().knappar; }
   hud(html) { el('hud').innerHTML = html; fyll(el('hud')); this.visaTal(); }
-  raknare() { return `<button class="raknare" id="r-knapp" data-a="butik:raknare">${ik('knapp')}<span>${tal(this.visad)}</span></button>`; }
+  raknare(knapp = true) { const e = knapp ? 'button' : 'div'; return `<${e} class="raknare" id="r-knapp" data-rk${knapp ? ' data-a="butik:raknare"' : ''}>${ik('knapp')}<span>${tal(this.visad)}</span></${e}>`; }
   nivaKn() { const s = S(), av = xpFor(s.niva), full = s.niva >= MAXNIVA; return `<button class="niva" id="r-niva" data-a="banan"><b>${s.niva}</b><span>${full ? t('hem.max') : `${tal(s.xp)}/${tal(av)}`}</span><span class="stap"><i style="width:${full ? 100 : Math.min(100, s.xp / av * 100)}%"></i></span></button>`; }
   // räknaren räknar upp till det man har. Knappar som flyger dit räknas när de landar.
-  visaTal(mjukt) { const e = rk(), alla = (n) => { for (const q of document.querySelectorAll('.raknare[data-a="butik:raknare"] span')) q.textContent = tal(n); }; const till = S().knappar; clearInterval(this.rt); if (!mjukt || Math.abs(till - this.visad) < 2) { this.visad = till; if (e) alla(till); return; } const fr = this.visad, t0 = performance.now(); this.rt = setInterval(() => { const u = Math.min(1, (performance.now() - t0) / 500); this.visad = Math.round(fr + (S().knappar - fr) * u); alla(this.visad); if (u >= 1) clearInterval(this.rt); }, 33); }
+  visaTal(mjukt) { const e = rk(), alla = (n) => { for (const q of document.querySelectorAll('[data-rk] span')) q.textContent = tal(n); }; const till = S().knappar; clearInterval(this.rt); if (!mjukt || Math.abs(till - this.visad) < 2) { this.visad = till; if (e) alla(till); return; } const fr = this.visad, t0 = performance.now(); this.rt = setInterval(() => { const u = Math.min(1, (performance.now() - t0) / 500); this.visad = Math.round(fr + (S().knappar - fr) * u); alla(this.visad); if (u >= 1) clearInterval(this.rt); }, 33); }
   // knappar flyger i en båge från ett element till räknaren
   flyg(fran, n = 8, ikon = 'knapp') {
     const m = rk()?.getBoundingClientRect(), a = fran?.getBoundingClientRect ? fran.getBoundingClientRect() : fran, mx = m ? m.left + 20 : innerWidth - 50, my = m ? m.top + 22 : 40, ax = a ? a.left + a.width / 2 : innerWidth / 2, ay = a ? a.top + a.height / 2 : innerHeight / 2, rot = el('flyg'); n = Math.min(12, Math.max(3, n));
@@ -40,6 +40,8 @@ export class UI {
   // --- kön för rutor
   visaRuta(r) { if (this.ko.some((x) => x.id === r.id) || this.iRuta?.id === r.id) return; this.ko.push(r); this.ko.sort((a, b) => (a.prio || 5) - (b.prio || 5)); this.nastaRuta(); }
   nastaRuta() { if (this.iRuta || this.oppet || !this.ko.length || !this.sp.kanVisa(this.ko[0])) return; const r = this.iRuta = this.ko.shift(); el('ruta').innerHTML = `<div class="sloja"></div>${r.fest ? '<div class="stral"></div>' : ''}<div class="ruta kort" data-id="${r.id}">${r.html}</div>`; fyll(el('ruta')); this.rutT = performance.now(); r.fest ? ljud('niva') : ljud('oppna'); r.nar?.(el('ruta').querySelector('.ruta')); if (r.stat) stat(...r.stat); }
+  // en ny visning börjar medan en ruta är uppe: rutan läggs tillbaka i kön och kommer senare
+  undan() { const r = this.iRuta; if (!r?.html) return; this.iRuta = null; el('ruta').innerHTML = ''; this.ko.unshift(r); }
   stangRuta(efter) { const r = this.iRuta; if (!r) return; const q = el('ruta').querySelector('.ruta'), s = el('ruta').querySelector('.sloja'); q?.classList.add('ut'); s?.classList.add('ut'); this.iRuta = { id: 'stanger' }; setTimeout(() => { el('ruta').innerHTML = ''; this.iRuta = null; r.stangd?.(); efter?.(); this.nastaRuta(); }, 160); }
   // --- arken (helskärmsmenyer)
   ark(id, titel, html, extra = '') { const nytt = this.oppet !== id; this.oppet = id; const rl = !nytt && el('ark').querySelector('.rull')?.scrollTop; el('ark').innerHTML = `<div class="sloja"></div><div class="ark kort"${nytt ? '' : ' style="animation:none"'}><header><h2>${titel}</h2>${extra}${xkn('stangark')}</header><div class="rull">${html}</div></div>`; if (!nytt) el('ark').querySelector('.sloja').style.animation = 'none'; fyll(el('ark')); if (rl) el('ark').querySelector('.rull').scrollTop = rl; if (nytt) { el('lapp').innerHTML = ''; this.arkT = performance.now(); ljud('oppna'); } this.visaTal(); }

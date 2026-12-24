@@ -35,13 +35,13 @@ export const nyttVid = (n) => [...Object.entries(RUM).filter((x) => x[1] === n).
 export function forstaPlagg() { if (S.sedda.plagg1) return 0; S.sedda.plagg1 = 1; const n = ge(BEL.forstaPlagg); spara(); return n; }
 // Belöningen efter en visning. rad = spelarens rad ur Visning.rakna()
 export function visningKlar(rad, { tema, vrid = 'klassisk', antalPlagg = 0, nu = Date.now() } = {}) {
-  const p = rad.plats, f = fakt(S.niva) * bonus() * (vrid === 'dagens' ? BEL.dagens : 1), forsta = S.visningar === 0;
+  const p = rad.plats, pall = p < (vrid === 'duo' ? 2 : 3), f = fakt(S.niva) * bonus() * (vrid === 'dagens' ? BEL.dagens : 1), forsta = S.visningar === 0;
   let k = Math.round((BEL.bas + BEL.stjarna * rad.snitt + (BEL.plats[p] || 0)) * f); if (forsta) k += BEL.forstaVisning;
   const x = Math.round(BEL.xpBas + BEL.xpStjarna * rad.snitt + (BEL.xpPlats[p] || 0));
-  S.visningar++; if (p === 0) S.vinster++; if (p < 3) S.pallar++; S.bast = Math.max(S.bast, rad.poang); ge(k);
+  S.visningar++; if (p === 0) S.vinster++; if (pall) S.pallar++; S.bast = Math.max(S.bast, rad.poang); ge(k);
   S.senasteTeman = [tema, ...S.senasteTeman].slice(0, 12); const dag = dagNr(nu), dagensNy = vrid === 'dagens' && S.dagens.dag !== dag; if (vrid === 'dagens') S.dagens = { dag, poang: Math.max(dagensNy ? 0 : S.dagens.poang, Math.round(rad.poang)) };
   synkLiga(nu); if (lageOppet('liga')) S.liga.p += Math.round(rad.snitt * 10) + [20, 12, 6][p] * (p < 3 ? 1 : 0) || 0;
-  const klara = [...hand('visning', 1), ...hand('knappar', rad.knappar), ...hand('pall', p < 3 ? 1 : 0), ...hand('tillbehor', antalPlagg >= 9 ? 1 : 0), ...hand('lage', vrid !== 'klassisk' ? 1 : 0)];
+  const klara = [...hand('visning', 1), ...hand('knappar', rad.knappar), ...hand('pall', pall ? 1 : 0), ...hand('tillbehor', antalPlagg >= 9 ? 1 : 0), ...hand('lage', vrid !== 'klassisk' ? 1 : 0)];
   const upp = geXp(x); spara(); return { knappar: k, xp: x, upp, forsta, klara };
 }
 // --- dagar: streak som förlåter (ett frysskydd), sju gåvokort, uppdrag, mössen
