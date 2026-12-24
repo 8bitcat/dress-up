@@ -44,3 +44,14 @@ Rekommenderade val utan att fråga (uppdraget 2026-12-24, start-1798115513996).
 - «Vinden» och «Källaren» heter nu «Hattar»/«Hatthyllan» och «Skohyllan» (15 språk), eftersom rummen är borta.
 - Rapportens b1 är med: husets dockor .22 → .05 och .009 → .0075 (tak .30). Balans: I BALANS (mätt 24 dec 19:12 UTC). Rapportens a2 (stegen) utgår: stegen finns inte längre.
 - Skärpan sänks av sig själv om telefonen inte hinner med.
+
+## 24 dec kväll – alla förslag ur apprapporten (bygge 4)
+- s1 säsong: ett eget tema per månad med egen scen, stämplar för varje visning (två i säsongstemat) och åtta plagg som bara går att spela till sig (3, 7, 12, 18, 25, 33, 42 och 52 stämplar).
+- s2 fri modevisning: klä sex dockor utan klocka, välj scen och musik och kör en egen visning.
+- s3 eget rum: 51 möbler i tio sorter, 120–800 knappar. Första tapeten, golvet och sängen är gratis. Första trycket provar och andra köper. Kompisar kan titta in. Balansen mätt med rummet: I BALANS (20:10 UTC).
+- s4 riktiga spelares klädslar: husets dockor bär ibland (7 av 10) en klädsel som en riktig spelare haft till samma tema, om poängen ligger inom 12 poäng. Spelarna syns bara med påhittat namn.
+- s5 dagens lista: servern räknar poängen själv, så ingen kan skicka in egna poäng.
+- s6 fotoalbum: 20 bilder i telefonen, tre med hjärta hänger på linan i salen, och bilden går att dela.
+- p4 två nya kollektioner, Skogsdrottningen och Solparaden, 2,99 dollar styck som de andra. De är skapade i App Store Connect på 15 språk och skickas in med 1.0.1. Texten för «Allt i dockhuset» i App Store Connect ändras då från 3 till 5 kollektioner; den rörs inte medan den granskas.
+- Integritetstexten säger på engelska och svenska att klädslar, dagens lista och rummet ligger på servern.
+- Servern med klädslar, dagens lista och rum är provad lokalt men INTE driftsatt: `bash tools/server-deploy.sh`. Tills dess fungerar spelet som förut, men dagens lista och kompisrummen säger att kontakt saknas.

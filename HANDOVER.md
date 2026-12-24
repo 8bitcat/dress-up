@@ -17,3 +17,7 @@ Ett klädspel i 3D: dockorna i ett gammalt dockhus vaknar vid midnatt och hålle
 - **När 1.0 är godkänd:** skicka in 1.0.1 direkt med ny appikon och nya App Store-bilder (`tools/storebilder.cjs` på alla 15 språk). Butiken visar den gamla grafiken tills dess.
 - **Känt sedan tidigare:** `uxprov` faller på «sökrutan syns» även före omritningen.
 - **TestFlight 24 dec:** 1.0 (bygge 2) med omritningen, IN_BETA_TESTING. App Review har fortfarande bygge 1. Koppla inte om bygget. Efter godkännandet går omritningen ut som självuppdatering eller med 1.0.1.
+
+- **Bygge 4 (24 dec kväll):** hela apprapporten utom p5 och p6 (väntar på Apples godkännande): säsong, fri visning, eget rum, klädslar från riktiga spelare, dagens lista, fotoalbum och två köpkollektioner. Nya filer: `rummet.js`, `mobler.js`, `inredning.js`, `frivisning.js`, `foto.js`. Möblernas och plaggens ordning får aldrig ändras (sparfiler och server).
+- **Nya prov:** `tools/stilprov.cjs` och `server/test-stil.mjs` (kör mot en lokal server, `UTANCSP=1`), `tools/forslag.cjs` (bilder av allt nytt).
+- **Kvar:** driftsätt servern (`bash tools/server-deploy.sh`), sedan 1.0.1 med köpen skog och sol, ny ikon och nya butiksbilder, och en App Store-händelse.
