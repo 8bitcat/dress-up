@@ -18,7 +18,7 @@ export class Rum {
   constructor(ctx, env, hub) { this.ctx = ctx; this.env = env; this.hub = hub; this.takt = new Map(); ctx.blockConcurrencyWhile(async () => { const s = await ctx.storage.get('v'); if (s) this.las(s); }); }
   // --- läget
   las(s) { this.m = s.m; if (!s.V) { this.V = null; return; } const V = this.V = new Visning({ tema: s.V.tema, vrid: s.V.vrid, hus: false, fro: Math.random() * 1e9 }); Object.assign(V, s.V); V.handelser = []; for (const w of this.alla()) { const x = V.hitta(w.a.du); if (!x || x.hus) continue; if (V.fas === 'tema' || V.fas === 'kla') { x.kladsel = w.a.k || {}; x.klar = !!w.a.klar; } if (w.a.r && V.fas === 'catwalk' && w.a.r[0] === V.tur) V.rosta(w.a.du, V.d[V.tur].id, w.a.r[1]); } }
-  async spara() { const { m, V } = this; await this.ctx.storage.put('v', { m, V: V && { tema: V.tema, vrid: V.vrid, scen: V.scen, niva: V.niva, forsta: false, fas: V.fas, slutar: V.slutar, tur: V.tur, d: V.d, roster: V.roster, res: V.res, bytt: V.bytt } }); }
+  async spara() { const { m, V } = this; await this.ctx.storage.put('v', { m, V: V && { tema: V.tema, vrid: V.vrid, scen: V.scen, niva: V.niva, forsta: false, fas: V.fas, slutar: V.slutar, tur: V.tur, d: V.d, roster: V.roster, res: V.res, bytt: V.bytt, sparat: V.sparat } }); }
   async vack(nu = Date.now()) { const V = this.V; let t = V ? V.slutar : this.m?.start || 0; if (V?.fas === 'kla') t = Math.min(t, nu + 4000, V.vrid === 'byte' && !V.bytt ? V.slutar - V.klatid() / 2 + 20 : t); if (t) await this.ctx.storage.setAlarm(Math.max(nu + 30, t)); }
   alla() { return this.ctx.getWebSockets().map((w) => ({ w, a: w.deserializeAttachment() })).filter((x) => x.a && !x.a.borta && x.w.readyState === 1).sort((p, q) => p.a.ord - q.a.ord); }
   satt(x, o) { Object.assign(x.a, o); x.w.serializeAttachment(x.a); }
@@ -57,7 +57,7 @@ export class Rum {
   }
   async driv(nu = Date.now()) {
     const V = this.V, slutar = V.slutar; let bytt = false; for (let i = 0; i < 3 && V.steg(nu + 25); i++) bytt = true;
-    for (const [h, id] of V.handelser.splice(0)) { if (h === 'kladd') { const x = V.hitta(id); this.ut({ t: 'k', id, k: x.kladsel, rum: x.rum }); } if (h === 'bytt') for (const x of V.d) { this.ut({ t: 'k', id: x.id, k: x.kladsel, bytt: 1 }); const w = this.alla().find((q) => q.a.du === x.id); if (w) this.satt(w, { k: x.kladsel }); } }
+    for (const [h, id] of V.handelser.splice(0)) { if (h === 'kladd') { const x = V.hitta(id); this.ut({ t: 'k', id, k: x.kladsel, rum: x.rum }); } if (h === 'bytt') for (const x of V.d) { this.ut({ t: 'k', id: x.id, k: x.kladsel, bytt: 1 }); const w = this.alla().find((q) => q.a.du === x.id); if (w) this.satt(w, { k: x.kladsel, klar: 0 }); } }
     if (bytt) { if (V.fas === 'slut') V.slutar = nu + PAUS; this.ut(this.fas(V.fas !== 'catwalk' || V.tur === 0)); await this.spara(); } else if (V.slutar !== slutar) { this.ut({ t: 'tid', kvar: V.slutar - nu }); await this.spara(); } await this.vack(nu);
   }
   async meddelande(w, s) {

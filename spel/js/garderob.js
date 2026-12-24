@@ -31,6 +31,7 @@ export class Garderob {
   flik(p) { this.angra(); if (this.rum === 'fargkoket') this.valt = p; else { this.plats = p; this.sp.gaTillPlats(p); } ljud('tryck'); this.rita(); }
   // tryck på ett plagg
   plagg(id, knapp) {
+    const nu = performance.now(); if (this.sist === id && nu - this.sistT < 420) return; this.sist = id; this.sistT = nu;   // ett dubbeltryck köper inget
     const g = AV[id], l = F.lagePlagg(g), k = { ...this.sp.klader() };
     if (l === 'last') { this.sp.ui.skak(knapp); this.sp.ui.lapp(t('last.t', g.niva, visnKvar(g.niva))); return; }
     if (l === 'agd') { this.prova = null; if (k[g.plats]?.[0] === g.nr) { delete k[g.plats]; ljud('av'); } else { k[g.plats] = this.farga(g, k[g.plats]); for (const p of KROCK[g.plats] || []) delete k[p]; ljud('tyg'); this.sp.tagPa(g, knapp); } skaka(6); this.sp.sattKlader(k); this.rita(); return; }
