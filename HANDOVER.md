@@ -10,5 +10,6 @@ Ett klädspel i 3D: dockorna i ett gammalt dockhus vaknar vid midnatt och hålle
 - **Butiksbilder:** `node tools/storebilder.cjs <språk…>` och sedan `node asc/asc-app.mjs bilder --om`. Bilderna ligger inte i repot.
 - **Balans:** ändras något i ekonomin, kör `bash tools/till-balans.sh` och `node krav.mjs dollhouserunway` i balansagenten.
 - **Självuppdatering:** `node tools/slapp.mjs X.Y.Z "…"`, aldrig medan en version ligger hos App Review. Ändringar i `server/src` eller `js/visning.js`: kör också `bash tools/server-deploy.sh`.
+- **Läge 24 dec:** 1.0 (1) väntar på App Review.
 - **Köp:** alla sex är provade mot låtsasbutik (Köpkollen). Ett riktigt köp i TestFlight är INTE gjort.
 - **Notiser:** kedjan till Apple svarar, men ingen notis är sedd på en riktig telefon än.
